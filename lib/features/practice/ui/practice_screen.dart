@@ -26,7 +26,7 @@ class PracticeScreen extends ConsumerWidget {
             Expanded(
               child: ListView.separated(
                 itemCount: library.questions.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (context, index) => const SizedBox(height: 10),
                 itemBuilder: (context, i) {
                   final q = library.questions[i];
                   return Card(

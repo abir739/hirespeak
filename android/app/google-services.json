@@ -12,7 +12,12 @@
           "package_name": "com.example.hirespeak"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "218537082522-ue3q0cif4rkrmdd1csq74at77qdigfo9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDFCXnd_rrPSIL1wUR2z-6dhNBG-Krq47c"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "218537082522-ue3q0cif4rkrmdd1csq74at77qdigfo9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

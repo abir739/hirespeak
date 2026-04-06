@@ -77,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     todayDailySession.when(
                       loading: () => const SizedBox.shrink(),
-                      error: (_, __) => const SizedBox.shrink(),
+                      error: (error, stackTrace) => const SizedBox.shrink(),
                       data: (session) => Text(
                         session != null ? 'Completed today. Great job!' : 'Tip: Aim for clarity, structure, and key vocabulary.',
                         style: Theme.of(context).textTheme.bodyMedium,

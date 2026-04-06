@@ -1,14 +1,22 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:riverpod/legacy.dart';
 
+import '../../../core/services/firebase/auth_providers.dart';
 import '../../../data/models/session_result.dart';
 import '../../../data/models/user_progress.dart';
+import '../../../data/repositories/firebase_progress_repository.dart';
 import '../../../data/repositories/local_storage_repository.dart';
 import '../../practice/logic/question_library_provider.dart';
 
 final localStorageRepositoryProvider = Provider<LocalStorageRepository>((ref) {
   return LocalStorageRepository();
+});
+
+final firebaseProgressRepositoryProvider = Provider<FirebaseProgressRepository>((ref) {
+  return FirebaseProgressRepository(firestore: FirebaseFirestore.instance);
 });
 
 final progressProvider = StateNotifierProvider<ProgressNotifier, UserProgress>((ref) {
@@ -17,20 +25,41 @@ final progressProvider = StateNotifierProvider<ProgressNotifier, UserProgress>((
 
 class ProgressNotifier extends StateNotifier<UserProgress> {
   ProgressNotifier(this.ref) : super(UserProgress.initial()) {
+    ref.listen<AsyncValue<User?>>(authUserStreamProvider, (previous, next) {
+      _load();
+    });
     _load();
   }
 
   final Ref ref;
 
+  bool get _firebaseReady => ref.read(firebaseReadyProvider);
+
+  String? get _currentUid => ref
+      .read(authUserStreamProvider)
+      .maybeWhen(data: (u) => u?.uid, orElse: () => null);
+
   Future<void> _load() async {
-    final repo = ref.read(localStorageRepositoryProvider);
-    final loaded = await repo.loadProgress();
+    UserProgress loaded;
+    final uid = _currentUid;
+    if (_firebaseReady && uid != null) {
+      loaded = await ref.read(firebaseProgressRepositoryProvider).loadProgress(userId: uid);
+    } else {
+      loaded = await ref.read(localStorageRepositoryProvider).loadProgress();
+    }
     state = loaded;
   }
 
   Future<void> _persist() async {
-    final repo = ref.read(localStorageRepositoryProvider);
-    await repo.saveProgress(state);
+    final uid = _currentUid;
+    if (_firebaseReady && uid != null) {
+      await ref.read(firebaseProgressRepositoryProvider).saveProgress(
+            userId: uid,
+            progress: state,
+          );
+      return;
+    }
+    await ref.read(localStorageRepositoryProvider).saveProgress(state);
   }
 
   Future<void> setTargetRole(String role) async {
@@ -44,12 +73,22 @@ class ProgressNotifier extends StateNotifier<UserProgress> {
   }
 
   Future<void> resetAll() async {
-    await ref.read(localStorageRepositoryProvider).resetAll();
+    final uid = _currentUid;
+    if (_firebaseReady && uid != null) {
+      await ref.read(firebaseProgressRepositoryProvider).resetAll(userId: uid);
+    } else {
+      await ref.read(localStorageRepositoryProvider).resetAll();
+    }
     state = UserProgress.initial();
   }
 
   Future<void> recordSession(SessionResult result) async {
-    await ref.read(localStorageRepositoryProvider).addSession(result);
+    final uid = _currentUid;
+    if (_firebaseReady && uid != null) {
+      await ref.read(firebaseProgressRepositoryProvider).addSession(userId: uid, session: result);
+    } else {
+      await ref.read(localStorageRepositoryProvider).addSession(result);
+    }
 
     final todayIso = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final prevIso = state.lastActiveDateIso;

@@ -40,7 +40,7 @@ class ProfileScreen extends ConsumerWidget {
                     Text('Preferences', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: progress.targetRole,
+                      initialValue: progress.targetRole,
                       decoration: const InputDecoration(labelText: 'Target role'),
                       items: const [
                         DropdownMenuItem(value: 'Frontend', child: Text('Frontend')),

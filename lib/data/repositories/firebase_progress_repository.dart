@@ -30,7 +30,7 @@ class FirebaseProgressRepository {
   }
 
   Future<void> saveProgress({required String userId, required UserProgress progress}) async {
-    await userDoc(userId).set(progress.toJson() as Map<String, Object?>, SetOptions(merge: true));
+    await userDoc(userId).set(progress.toJson(), SetOptions(merge: true));
   }
 
   Future<List<SessionResult>> loadSessions({required String userId, int limit = 50}) async {
@@ -41,12 +41,12 @@ class FirebaseProgressRepository {
   }
 
   Future<void> addSession({required String userId, required SessionResult session}) async {
-    await userDoc(userId).collection('sessions').doc(session.sessionId).set(session.toJson() as Map<String, Object?>);
+    await userDoc(userId).collection('sessions').doc(session.sessionId).set(session.toJson());
   }
 
   Future<void> resetAll({required String userId}) async {
     // Scaffold: in the next step we can implement proper collection cleanup with a batched delete.
-    await userDoc(userId).set(UserProgress.initial().toJson() as Map<String, Object?>, SetOptions(merge: true));
+    await userDoc(userId).set(UserProgress.initial().toJson(), SetOptions(merge: true));
   }
 }
 

@@ -9,7 +9,6 @@ final appThemeProvider = Provider<ThemeData>((ref) {
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.light,
-      background: AppColors.background,
     ),
   );
 

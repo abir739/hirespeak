@@ -173,8 +173,10 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
     notifier.setListening(true);
     _startCountdown(notifier);
     await stt.listen(
-      listenMode: ListenMode.dictation,
-      partialResults: true,
+      listenOptions: SpeechListenOptions(
+        listenMode: ListenMode.dictation,
+        partialResults: true,
+      ),
       onResult: (res) {
         notifier.setTranscript(res.recognizedWords);
       },

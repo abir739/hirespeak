@@ -37,7 +37,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: roleFilter,
+                    initialValue: roleFilter,
                     decoration: const InputDecoration(labelText: 'Role'),
                     items: [
                       const DropdownMenuItem(value: null, child: Text('All roles')),
@@ -49,7 +49,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: typeFilter,
+                    initialValue: typeFilter,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: [
                       const DropdownMenuItem(value: null, child: Text('All types')),
@@ -64,7 +64,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             Expanded(
               child: ListView.separated(
                 itemCount: questions.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (context, index) => const SizedBox(height: 10),
                 itemBuilder: (context, i) {
                   final q = questions[i];
                   return Card(
