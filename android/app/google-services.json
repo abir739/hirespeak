@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "218537082522",
+    "project_id": "hirespeak-app",
+    "storage_bucket": "hirespeak-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:218537082522:android:fbfbf36e80f487b4996923",
+        "android_client_info": {
+          "package_name": "com.example.hirespeak"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFCXnd_rrPSIL1wUR2z-6dhNBG-Krq47c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

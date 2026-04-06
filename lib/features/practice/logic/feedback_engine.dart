@@ -37,7 +37,7 @@ class FeedbackEngine {
 
     final coverage = question.keywords.isEmpty ? 0.0 : (covered.length / question.keywords.length);
     final wordCount = _wordCount(normalized);
-    final lengthFactor = (wordCount / 55).clamp(0.0, 1.0); // ~55 words ~ good minimum
+    final lengthFactor = (wordCount / 55).clamp(0.0, 1.0); // ~55 words
     final penaltyForEmpty = normalized.trim().isEmpty ? 0.0 : 1.0;
 
     final raw = (coverage * 70.0) + (lengthFactor * 30.0);

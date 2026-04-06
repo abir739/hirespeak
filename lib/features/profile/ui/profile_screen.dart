@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/firebase/auth_providers.dart';
 import '../../progress/logic/progress_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -9,6 +11,11 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(progressProvider);
+    final firebaseReady = ref.watch(firebaseReadyProvider);
+    final authUser = ref.watch(authUserStreamProvider).maybeWhen(
+          data: (u) => u,
+          orElse: () => null,
+        );
 
     String formatReminder(int minutes) {
       final h = minutes ~/ 60;
@@ -86,6 +93,14 @@ class ProfileScreen extends ConsumerWidget {
                       icon: const Icon(Icons.restart_alt),
                       label: const Text('Reset local progress'),
                     ),
+                    if (firebaseReady && authUser != null) ...[
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => FirebaseAuth.instance.signOut(),
+                        icon: const Icon(Icons.logout),
+                        label: const Text('Sign out'),
+                      ),
+                    ],
                   ],
                 ),
               ),
