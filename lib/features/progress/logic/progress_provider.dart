@@ -1,10 +1,10 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:riverpod/legacy.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
+import '../../../core/services/firebase/firestore_instance.dart';
 import '../../../data/models/session_result.dart';
 import '../../../data/models/user_progress.dart';
 import '../../../data/repositories/firebase_progress_repository.dart';
@@ -16,7 +16,7 @@ final localStorageRepositoryProvider = Provider<LocalStorageRepository>((ref) {
 });
 
 final firebaseProgressRepositoryProvider = Provider<FirebaseProgressRepository>((ref) {
-  return FirebaseProgressRepository(firestore: FirebaseFirestore.instance);
+  return FirebaseProgressRepository(firestore: ref.read(firestoreInstanceProvider));
 });
 
 final progressProvider = StateNotifierProvider<ProgressNotifier, UserProgress>((ref) {

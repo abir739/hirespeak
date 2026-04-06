@@ -1,14 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/legacy.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
+import '../../../core/services/firebase/firestore_instance.dart';
 import '../../../data/models/question.dart';
 import '../../../data/repositories/firebase_question_repository.dart';
 import '../../../data/seed/question_seed.dart';
 
 final firebaseQuestionRepositoryProvider = Provider<FirebaseQuestionRepository>((ref) {
-  return FirebaseQuestionRepository(firestore: FirebaseFirestore.instance);
+  return FirebaseQuestionRepository(firestore: ref.read(firestoreInstanceProvider));
 });
 
 final questionLibraryProvider = StateNotifierProvider<QuestionLibraryNotifier, QuestionLibrary>((ref) {
