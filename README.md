@@ -63,7 +63,6 @@ This personal project was built to showcase **end-to-end product thinking**, cle
 - Progress dashboard
 - Question library with role filter
 
-**Planned demo video**: 60-second Loom showing a full 5-minute practice session + feedback.
 
 ---
 
