@@ -2,7 +2,7 @@
 
 **5 minutes a day. Interview-ready.**
 
-**HireSpeak** is a focused mobile app that helps non-native English-speaking developers prepare for tech job interviews in Europe and North America.
+**HireSpeak** is a focused mobile app that helps developers prepare for tech job interviews in Europe and North America.
 
 Instead of generic language apps, every session is built around **real interview questions** (HR, behavioural STAR stories, technical storytelling). Users get a daily 5-minute practice session with AI-powered speech-to-text feedback, model answers, and progress tracking — all designed to build confidence through consistent daily repetition.
 
@@ -10,12 +10,12 @@ Instead of generic language apps, every session is built around **real interview
 
 ---
 
-## ✨ Project Highlights (Portfolio Focus)
+## ✨ Project Highlights
 
 This personal project was built to showcase **end-to-end product thinking**, clean architecture, and shipping discipline.
 
 ### Why I Built It
-- Non-native developers often lose opportunities because of the **speaking barrier** in interviews — no existing app solves this problem specifically for tech roles.
+- Developers often lose opportunities because of the **speaking barrier** in interviews — no existing app solves this problem specifically for tech roles.
 - The **5-minute daily constraint** is intentional: it uses habit-loop psychology (Cue → Routine → Reward) to make practice feel achievable and addictive.
 
 ### Key Architecture & Tech Decisions
