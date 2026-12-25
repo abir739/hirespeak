@@ -1,5 +1,5 @@
-import '../../../core/text/text_normalizer.dart';
-import '../../../data/models/practice_language.dart';
+import '../text/text_normalizer.dart';
+import '../../data/models/practice_language.dart';
 
 /// Filler words and phrases per language.
 ///
@@ -114,6 +114,26 @@ class SpeechMetrics {
   AnswerLength get length => AnswerLength.of(duration);
 
   Pace get pace => Pace.of(wordsPerMinute, language);
+
+  Map<String, Object?> toJson() => {
+        'language': language.code,
+        'wordCount': wordCount,
+        'durationMs': duration.inMilliseconds,
+        'speakingTimeMs': speakingTime.inMilliseconds,
+        'fillers': fillers,
+        'longPauses': longPauses,
+      };
+
+  static SpeechMetrics fromJson(Map<String, Object?> json) => SpeechMetrics(
+        language: PracticeLanguage.fromCode(json['language'] as String),
+        wordCount: (json['wordCount'] as num).round(),
+        duration: Duration(milliseconds: (json['durationMs'] as num).round()),
+        speakingTime: Duration(milliseconds: (json['speakingTimeMs'] as num).round()),
+        fillers: {
+          for (final e in ((json['fillers'] as Map?) ?? const {}).entries) e.key as String: (e.value as num).round(),
+        },
+        longPauses: (json['longPauses'] as num).round(),
+      );
 
   static SpeechMetrics analyze({
     required String transcript,

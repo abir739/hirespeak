@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hirespeak/data/models/practice_language.dart';
-import 'package:hirespeak/features/practice/logic/speech_metrics.dart';
+import 'package:hirespeak/core/speech/speech_metrics.dart';
 
 List<AmplitudeSample> levels(List<double> dbfsEvery500ms) => [
       for (var i = 0; i < dbfsEvery500ms.length; i++)
@@ -145,5 +145,19 @@ void main() {
       expect(m.longPauses, 1);
       expect(m.speakingTime, const Duration(milliseconds: 1500));
     });
+  });
+
+  test('round-trips through JSON', () {
+    final m = SpeechMetrics.analyze(
+      transcript: 'euh du coup on a livré, du coup',
+      language: PracticeLanguage.fr,
+      duration: const Duration(seconds: 70),
+      pauses: const PauseAnalysis(speakingTime: Duration(seconds: 61), longPauses: [Duration(seconds: 3)]),
+    );
+    final restored = SpeechMetrics.fromJson(m.toJson());
+
+    expect(restored.toJson(), m.toJson());
+    expect(restored.fillers, {'euh': 1, 'du coup': 2});
+    expect(restored.speakingTime, const Duration(seconds: 61));
   });
 }
