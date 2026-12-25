@@ -4,6 +4,7 @@ rules_version = '2';
 //
 //   users/{uid}                 settings
 //   users/{uid}/sessions/{id}   practice sessions
+//   users/{uid}/questions/{id}  the user's own questions (with tombstones)
 //
 // Everything else, including the old top-level "questions" collection, is
 // closed. Questions ship inside the app.
@@ -37,6 +38,15 @@ service cloud.firestore {
           && (!('settingsUpdatedAtMs' in d) || d.settingsUpdatedAtMs is int);
     }
 
+    function isValidUserQuestion(questionId) {
+      let q = request.resource.data;
+      return q.keys().hasOnly(['question', 'deleted', 'updatedAtMs'])
+          && questionId.matches('me_.*')
+          && q.question is map && q.question.id == questionId
+          && q.deleted is bool
+          && q.updatedAtMs is int;
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidUserDoc();
@@ -44,6 +54,11 @@ service cloud.firestore {
       match /sessions/{sessionId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && isValidSession(sessionId);
+      }
+
+      match /questions/{questionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidUserQuestion(questionId);
       }
     }
   }

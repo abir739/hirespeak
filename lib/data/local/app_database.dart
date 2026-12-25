@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../models/question.dart';
 import '../models/session_result.dart';
+import '../models/stored_user_question.dart';
 import '../models/user_settings.dart';
 
 part 'app_database.g.dart';
@@ -51,7 +53,23 @@ class KeyValues extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Sessions, KeyValues])
+/// Questions the user imported (for example answers based on their own CV).
+/// Deleting keeps a tombstone row so the deletion can sync to other devices.
+@DataClassName('UserQuestionRow')
+class UserQuestions extends Table {
+  TextColumn get id => text()();
+
+  /// The question as JSON; kept as-is when the question is deleted.
+  TextColumn get json => text()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAtMs => integer()();
+  IntColumn get syncedAtMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
 
@@ -68,7 +86,14 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.createTable(userQuestions);
+        },
+      );
 
   // ---------------------------------------------------------------------------
   // Sessions
@@ -165,4 +190,93 @@ class AppDatabase extends _$AppDatabase {
 
   UserSettings _decodeSettings(String raw) =>
       UserSettings.fromJson((jsonDecode(raw) as Map).cast<String, Object?>());
+
+  // ---------------------------------------------------------------------------
+  // User questions
+
+  /// The user's questions that are not deleted, sorted by id.
+  Stream<List<Question>> watchUserQuestions() {
+    final query = select(userQuestions)
+      ..where((q) => q.deleted.equals(false))
+      ..orderBy([(q) => OrderingTerm.asc(q.id)]);
+    return query.map((row) => Question.fromJson(_decodeJson(row.json))).watch();
+  }
+
+  /// Adds or replaces questions; they are synced afterwards.
+  Future<void> upsertUserQuestions(List<Question> questions, {required int nowMs}) {
+    return batch((b) {
+      b.insertAllOnConflictUpdate(userQuestions, [
+        for (final q in questions)
+          UserQuestionsCompanion.insert(
+            id: q.id,
+            json: jsonEncode(q.toJson()),
+            deleted: const Value(false),
+            updatedAtMs: nowMs,
+            syncedAtMs: const Value(null),
+          ),
+      ]);
+    });
+  }
+
+  /// Marks every user question as deleted, keeping tombstones for sync.
+  Future<void> deleteAllUserQuestions({required int nowMs}) {
+    return (update(userQuestions)..where((q) => q.deleted.equals(false))).write(
+      UserQuestionsCompanion(
+        deleted: const Value(true),
+        updatedAtMs: Value(nowMs),
+        syncedAtMs: const Value(null),
+      ),
+    );
+  }
+
+  Future<List<StoredUserQuestion>> unsyncedUserQuestions() {
+    final query = select(userQuestions)..where((q) => q.syncedAtMs.isNull());
+    return query.map(_toStored).get();
+  }
+
+  Future<List<StoredUserQuestion>> allUserQuestionRecords() => select(userQuestions).map(_toStored).get();
+
+  /// Marks these exact versions as synced. A question changed again since it
+  /// was read keeps its newer, still unsynced version.
+  Future<void> markUserQuestionsSynced(Iterable<StoredUserQuestion> versions, {required int syncedAtMs}) {
+    return batch((b) {
+      for (final v in versions) {
+        b.update(
+          userQuestions,
+          UserQuestionsCompanion(syncedAtMs: Value(syncedAtMs)),
+          where: (q) => q.id.equals(v.id) & q.updatedAtMs.equals(v.updatedAtMs),
+        );
+      }
+    });
+  }
+
+  /// Stores cloud versions that are newer than the local ones.
+  Future<void> applyRemoteUserQuestions(List<StoredUserQuestion> remote, {required int syncedAtMs}) {
+    return transaction(() async {
+      final local = {for (final r in await allUserQuestionRecords()) r.id: r};
+      final newer = remote.where((r) => (local[r.id]?.updatedAtMs ?? -1) < r.updatedAtMs).toList();
+      if (newer.isEmpty) return;
+      await batch((b) {
+        b.insertAllOnConflictUpdate(userQuestions, [
+          for (final r in newer)
+            UserQuestionsCompanion.insert(
+              id: r.id,
+              json: jsonEncode(r.json),
+              deleted: Value(r.deleted),
+              updatedAtMs: r.updatedAtMs,
+              syncedAtMs: Value(syncedAtMs),
+            ),
+        ]);
+      });
+    });
+  }
+
+  StoredUserQuestion _toStored(UserQuestionRow row) => StoredUserQuestion(
+        id: row.id,
+        json: _decodeJson(row.json),
+        deleted: row.deleted,
+        updatedAtMs: row.updatedAtMs,
+      );
+
+  Map<String, Object?> _decodeJson(String raw) => (jsonDecode(raw) as Map).cast<String, Object?>();
 }

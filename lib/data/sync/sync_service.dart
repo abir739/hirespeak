@@ -5,7 +5,8 @@ import '../remote/remote_store.dart';
 ///
 /// - Sessions are append-only, so sync is a union by id: unsynced local
 ///   sessions are pushed, and remote sessions this device lacks are pulled.
-/// - Settings use last-write-wins on their `updatedAtMs` timestamp.
+/// - Settings and user questions use last-write-wins on `updatedAtMs`;
+///   deleted questions are kept as tombstones so deletions sync too.
 ///
 /// Every step is idempotent, so a sync interrupted by a lost connection is
 /// simply finished by the next one.
@@ -25,6 +26,7 @@ class SyncService {
   Future<void> sync(String uid) async {
     await _syncSessions(uid);
     await _syncSettings(uid);
+    await _syncUserQuestions(uid);
   }
 
   /// Deletes every session on this device and in the cloud.
@@ -56,6 +58,19 @@ class SyncService {
     } else if (local == null || remote.updatedAtMs > local.updatedAtMs) {
       await _local.writeSettings(remote);
     }
+  }
+
+  Future<void> _syncUserQuestions(String uid) async {
+    final remote = await _remote.fetchUserQuestions(uid);
+    final remoteUpdatedAt = {for (final r in remote) r.id: r.updatedAtMs};
+
+    // Push local changes unless the cloud already has a newer version.
+    final pending = await _local.unsyncedUserQuestions();
+    final toPush = pending.where((q) => (remoteUpdatedAt[q.id] ?? -1) < q.updatedAtMs).toList();
+    if (toPush.isNotEmpty) await _remote.upsertUserQuestions(uid, toPush);
+
+    await _local.applyRemoteUserQuestions(remote, syncedAtMs: _now());
+    await _local.markUserQuestionsSynced(pending, syncedAtMs: _now());
   }
 
   int _now() => _clock().millisecondsSinceEpoch;

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/session_result.dart';
+import '../models/stored_user_question.dart';
 import '../models/user_settings.dart';
 import 'remote_store.dart';
 
@@ -8,6 +9,7 @@ import 'remote_store.dart';
 ///
 ///   users/{uid}                    { settings: {...}, settingsUpdatedAtMs }
 ///   users/{uid}/sessions/{id}      one SessionResult per document
+///   users/{uid}/questions/{id}     { question, deleted, updatedAtMs }
 class FirestoreRemoteStore implements RemoteStore {
   FirestoreRemoteStore(this._firestore);
 
@@ -19,6 +21,8 @@ class FirestoreRemoteStore implements RemoteStore {
   DocumentReference<Map<String, dynamic>> _user(String uid) => _firestore.collection('users').doc(uid);
 
   CollectionReference<Map<String, dynamic>> _sessions(String uid) => _user(uid).collection('sessions');
+
+  CollectionReference<Map<String, dynamic>> _questions(String uid) => _user(uid).collection('questions');
 
   @override
   Future<List<SessionResult>> fetchSessions(String uid) async {
@@ -73,5 +77,34 @@ class FirestoreRemoteStore implements RemoteStore {
       },
       SetOptions(merge: true),
     );
+  }
+
+  @override
+  Future<List<StoredUserQuestion>> fetchUserQuestions(String uid) async {
+    final snapshot = await _questions(uid).get();
+    return [
+      for (final doc in snapshot.docs)
+        StoredUserQuestion(
+          id: doc.id,
+          json: (doc.data()['question'] as Map).cast<String, Object?>(),
+          deleted: doc.data()['deleted'] == true,
+          updatedAtMs: (doc.data()['updatedAtMs'] as num).round(),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> upsertUserQuestions(String uid, List<StoredUserQuestion> questions) async {
+    for (var start = 0; start < questions.length; start += _batchLimit) {
+      final batch = _firestore.batch();
+      for (final q in questions.skip(start).take(_batchLimit)) {
+        batch.set(_questions(uid).doc(q.id), {
+          'question': q.json,
+          'deleted': q.deleted,
+          'updatedAtMs': q.updatedAtMs,
+        });
+      }
+      await batch.commit();
+    }
   }
 }

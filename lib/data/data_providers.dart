@@ -7,6 +7,7 @@ import '../core/services/firebase/auth_providers.dart';
 import '../core/services/firebase/firestore_instance.dart';
 import 'local/app_database.dart';
 import 'models/session_result.dart';
+import 'questions/personal_questions.dart';
 import 'models/user_settings.dart';
 import 'remote/firestore_remote_store.dart';
 import 'remote/remote_store.dart';
@@ -142,6 +143,32 @@ class SettingsActions {
     await db.writeSettings(
       TimestampedSettings(change(current), DateTime.now().millisecondsSinceEpoch),
     );
+    unawaited(_ref.read(syncControllerProvider.notifier).sync());
+  }
+}
+
+final userQuestionActionsProvider = Provider<UserQuestionActions>(UserQuestionActions.new);
+
+class UserQuestionActions {
+  UserQuestionActions(this._ref);
+
+  final Ref _ref;
+
+  /// Imports questions from a JSON file's content and returns how many were
+  /// added or replaced. Throws [FormatException] for invalid files.
+  Future<int> importFrom(String document) async {
+    final questions = PersonalQuestions.parse(document);
+    await _ref
+        .read(appDatabaseProvider)
+        .upsertUserQuestions(questions, nowMs: DateTime.now().millisecondsSinceEpoch);
+    unawaited(_ref.read(syncControllerProvider.notifier).sync());
+    return questions.length;
+  }
+
+  /// Deletes all the user's questions on every device. Their past sessions
+  /// are kept.
+  Future<void> deleteAll() async {
+    await _ref.read(appDatabaseProvider).deleteAllUserQuestions(nowMs: DateTime.now().millisecondsSinceEpoch);
     unawaited(_ref.read(syncControllerProvider.notifier).sync());
   }
 }

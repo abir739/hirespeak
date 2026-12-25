@@ -1,4 +1,5 @@
 import '../models/session_result.dart';
+import '../models/stored_user_question.dart';
 import '../models/user_settings.dart';
 
 /// Cloud copy of one user's data. Implemented with Firestore in the app and
@@ -15,4 +16,9 @@ abstract interface class RemoteStore {
   Future<TimestampedSettings?> fetchSettings(String uid);
 
   Future<void> saveSettings(String uid, TimestampedSettings settings);
+
+  /// All of the user's questions, including deleted ones (tombstones).
+  Future<List<StoredUserQuestion>> fetchUserQuestions(String uid);
+
+  Future<void> upsertUserQuestions(String uid, List<StoredUserQuestion> questions);
 }

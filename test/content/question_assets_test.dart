@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hirespeak/core/text/text_normalizer.dart';
 import 'package:hirespeak/data/models/practice_language.dart';
 import 'package:hirespeak/data/models/question.dart';
+import 'package:hirespeak/data/questions/personal_questions.dart';
 import 'package:hirespeak/data/questions/question_bank.dart';
 
 void main() {
@@ -41,8 +42,9 @@ void main() {
 
   for (final q in bank.questions) {
     group(q.id, () {
-      test('id starts with its language code and category', () {
+      test('id starts with its language code, never the personal prefix', () {
         expect(q.id, startsWith('${q.language.code}_'));
+        expect(PersonalQuestions.isPersonal(q.id), isFalse);
       });
 
       test('has an intent and 4 to 8 keywords', () {

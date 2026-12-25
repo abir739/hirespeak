@@ -859,16 +859,395 @@ class KeyValuesCompanion extends UpdateCompanion<KeyValueRow> {
   }
 }
 
+class $UserQuestionsTable extends UserQuestions
+    with TableInfo<$UserQuestionsTable, UserQuestionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedAtMsMeta = const VerificationMeta(
+    'syncedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAtMs = GeneratedColumn<int>(
+    'synced_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    json,
+    deleted,
+    updatedAtMs,
+    syncedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserQuestionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    if (data.containsKey('synced_at_ms')) {
+      context.handle(
+        _syncedAtMsMeta,
+        syncedAtMs.isAcceptableOrUnknown(
+          data['synced_at_ms']!,
+          _syncedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserQuestionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserQuestionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+      syncedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  $UserQuestionsTable createAlias(String alias) {
+    return $UserQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class UserQuestionRow extends DataClass implements Insertable<UserQuestionRow> {
+  final String id;
+
+  /// The question as JSON; kept as-is when the question is deleted.
+  final String json;
+  final bool deleted;
+  final int updatedAtMs;
+  final int? syncedAtMs;
+  const UserQuestionRow({
+    required this.id,
+    required this.json,
+    required this.deleted,
+    required this.updatedAtMs,
+    this.syncedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['json'] = Variable<String>(json);
+    map['deleted'] = Variable<bool>(deleted);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    if (!nullToAbsent || syncedAtMs != null) {
+      map['synced_at_ms'] = Variable<int>(syncedAtMs);
+    }
+    return map;
+  }
+
+  UserQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return UserQuestionsCompanion(
+      id: Value(id),
+      json: Value(json),
+      deleted: Value(deleted),
+      updatedAtMs: Value(updatedAtMs),
+      syncedAtMs: syncedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAtMs),
+    );
+  }
+
+  factory UserQuestionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserQuestionRow(
+      id: serializer.fromJson<String>(json['id']),
+      json: serializer.fromJson<String>(json['json']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+      syncedAtMs: serializer.fromJson<int?>(json['syncedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'json': serializer.toJson<String>(json),
+      'deleted': serializer.toJson<bool>(deleted),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+      'syncedAtMs': serializer.toJson<int?>(syncedAtMs),
+    };
+  }
+
+  UserQuestionRow copyWith({
+    String? id,
+    String? json,
+    bool? deleted,
+    int? updatedAtMs,
+    Value<int?> syncedAtMs = const Value.absent(),
+  }) => UserQuestionRow(
+    id: id ?? this.id,
+    json: json ?? this.json,
+    deleted: deleted ?? this.deleted,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+    syncedAtMs: syncedAtMs.present ? syncedAtMs.value : this.syncedAtMs,
+  );
+  UserQuestionRow copyWithCompanion(UserQuestionsCompanion data) {
+    return UserQuestionRow(
+      id: data.id.present ? data.id.value : this.id,
+      json: data.json.present ? data.json.value : this.json,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+      syncedAtMs: data.syncedAtMs.present
+          ? data.syncedAtMs.value
+          : this.syncedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserQuestionRow(')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('deleted: $deleted, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('syncedAtMs: $syncedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, json, deleted, updatedAtMs, syncedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserQuestionRow &&
+          other.id == this.id &&
+          other.json == this.json &&
+          other.deleted == this.deleted &&
+          other.updatedAtMs == this.updatedAtMs &&
+          other.syncedAtMs == this.syncedAtMs);
+}
+
+class UserQuestionsCompanion extends UpdateCompanion<UserQuestionRow> {
+  final Value<String> id;
+  final Value<String> json;
+  final Value<bool> deleted;
+  final Value<int> updatedAtMs;
+  final Value<int?> syncedAtMs;
+  final Value<int> rowid;
+  const UserQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.json = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.syncedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserQuestionsCompanion.insert({
+    required String id,
+    required String json,
+    this.deleted = const Value.absent(),
+    required int updatedAtMs,
+    this.syncedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       json = Value(json),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<UserQuestionRow> custom({
+    Expression<String>? id,
+    Expression<String>? json,
+    Expression<bool>? deleted,
+    Expression<int>? updatedAtMs,
+    Expression<int>? syncedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (json != null) 'json': json,
+      if (deleted != null) 'deleted': deleted,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (syncedAtMs != null) 'synced_at_ms': syncedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserQuestionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? json,
+    Value<bool>? deleted,
+    Value<int>? updatedAtMs,
+    Value<int?>? syncedAtMs,
+    Value<int>? rowid,
+  }) {
+    return UserQuestionsCompanion(
+      id: id ?? this.id,
+      json: json ?? this.json,
+      deleted: deleted ?? this.deleted,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      syncedAtMs: syncedAtMs ?? this.syncedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (syncedAtMs.present) {
+      map['synced_at_ms'] = Variable<int>(syncedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('deleted: $deleted, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('syncedAtMs: $syncedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SessionsTable sessions = $SessionsTable(this);
   late final $KeyValuesTable keyValues = $KeyValuesTable(this);
+  late final $UserQuestionsTable userQuestions = $UserQuestionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [sessions, keyValues];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    sessions,
+    keyValues,
+    userQuestions,
+  ];
 }
 
 typedef $$SessionsTableCreateCompanionBuilder =
@@ -1326,6 +1705,210 @@ typedef $$KeyValuesTableProcessedTableManager =
       KeyValueRow,
       PrefetchHooks Function()
     >;
+typedef $$UserQuestionsTableCreateCompanionBuilder =
+    UserQuestionsCompanion Function({
+      required String id,
+      required String json,
+      Value<bool> deleted,
+      required int updatedAtMs,
+      Value<int?> syncedAtMs,
+      Value<int> rowid,
+    });
+typedef $$UserQuestionsTableUpdateCompanionBuilder =
+    UserQuestionsCompanion Function({
+      Value<String> id,
+      Value<String> json,
+      Value<bool> deleted,
+      Value<int> updatedAtMs,
+      Value<int?> syncedAtMs,
+      Value<int> rowid,
+    });
+
+class $$UserQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserQuestionsTable> {
+  $$UserQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAtMs => $composableBuilder(
+    column: $table.syncedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserQuestionsTable> {
+  $$UserQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedAtMs => $composableBuilder(
+    column: $table.syncedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserQuestionsTable> {
+  $$UserQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get syncedAtMs => $composableBuilder(
+    column: $table.syncedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$UserQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserQuestionsTable,
+          UserQuestionRow,
+          $$UserQuestionsTableFilterComposer,
+          $$UserQuestionsTableOrderingComposer,
+          $$UserQuestionsTableAnnotationComposer,
+          $$UserQuestionsTableCreateCompanionBuilder,
+          $$UserQuestionsTableUpdateCompanionBuilder,
+          (
+            UserQuestionRow,
+            BaseReferences<_$AppDatabase, $UserQuestionsTable, UserQuestionRow>,
+          ),
+          UserQuestionRow,
+          PrefetchHooks Function()
+        > {
+  $$UserQuestionsTableTableManager(_$AppDatabase db, $UserQuestionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserQuestionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserQuestionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserQuestionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int?> syncedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserQuestionsCompanion(
+                id: id,
+                json: json,
+                deleted: deleted,
+                updatedAtMs: updatedAtMs,
+                syncedAtMs: syncedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String json,
+                Value<bool> deleted = const Value.absent(),
+                required int updatedAtMs,
+                Value<int?> syncedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserQuestionsCompanion.insert(
+                id: id,
+                json: json,
+                deleted: deleted,
+                updatedAtMs: updatedAtMs,
+                syncedAtMs: syncedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserQuestionsTable,
+      UserQuestionRow,
+      $$UserQuestionsTableFilterComposer,
+      $$UserQuestionsTableOrderingComposer,
+      $$UserQuestionsTableAnnotationComposer,
+      $$UserQuestionsTableCreateCompanionBuilder,
+      $$UserQuestionsTableUpdateCompanionBuilder,
+      (
+        UserQuestionRow,
+        BaseReferences<_$AppDatabase, $UserQuestionsTable, UserQuestionRow>,
+      ),
+      UserQuestionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1334,4 +1917,6 @@ class $AppDatabaseManager {
       $$SessionsTableTableManager(_db, _db.sessions);
   $$KeyValuesTableTableManager get keyValues =>
       $$KeyValuesTableTableManager(_db, _db.keyValues);
+  $$UserQuestionsTableTableManager get userQuestions =>
+      $$UserQuestionsTableTableManager(_db, _db.userQuestions);
 }

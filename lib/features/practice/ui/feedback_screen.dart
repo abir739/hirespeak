@@ -27,7 +27,11 @@ class FeedbackScreen extends ConsumerWidget {
 
           final q = ref.read(questionBankProvider).byId(session.questionId);
           if (q == null) {
-            return const Center(child: Text('This question is no longer in the library.'));
+            return Center(
+              child: ref.watch(userQuestionsProvider).isLoading
+                  ? const CircularProgressIndicator()
+                  : const Text('This question is no longer in the library.'),
+            );
           }
           final score = session.score;
 

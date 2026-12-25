@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hirespeak/data/local/app_database.dart';
 import 'package:hirespeak/data/models/practice_language.dart';
+import 'package:hirespeak/data/models/question.dart';
 import 'package:hirespeak/data/models/session_result.dart';
+import 'package:hirespeak/data/models/stored_user_question.dart';
 import 'package:hirespeak/data/models/user_settings.dart';
 import 'package:hirespeak/data/remote/remote_store.dart';
 import 'package:hirespeak/data/sync/sync_service.dart';
@@ -11,6 +13,7 @@ import '../helpers/test_data.dart';
 class FakeRemoteStore implements RemoteStore {
   final Map<String, Map<String, SessionResult>> sessions = {};
   final Map<String, TimestampedSettings> settings = {};
+  final Map<String, Map<String, StoredUserQuestion>> questions = {};
   int upsertCalls = 0;
   bool failNextFetch = false;
 
@@ -40,7 +43,27 @@ class FakeRemoteStore implements RemoteStore {
 
   @override
   Future<void> saveSettings(String uid, TimestampedSettings value) async => settings[uid] = value;
+
+  @override
+  Future<List<StoredUserQuestion>> fetchUserQuestions(String uid) async => questions[uid]?.values.toList() ?? [];
+
+  @override
+  Future<void> upsertUserQuestions(String uid, List<StoredUserQuestion> list) async {
+    final store = questions.putIfAbsent(uid, () => {});
+    for (final q in list) {
+      store[q.id] = q;
+    }
+  }
 }
+
+Question personal(String id, {String text = 'Question'}) => Question(
+      id: id,
+      language: PracticeLanguage.en,
+      category: QuestionCategory.cv,
+      text: text,
+      modelAnswer: 'Answer',
+      keywords: const [],
+    );
 
 const uid = 'user-1';
 const french = UserSettings(practiceLanguages: {PracticeLanguage.fr}, onboardingCompleted: true);
@@ -156,6 +179,58 @@ void main() {
       await serviceFor(laptop).sync(uid);
 
       expect((await laptop.readSettings())!.settings, french);
+    });
+  });
+
+  group('user questions (last write wins, with tombstones)', () {
+    Future<List<String>> visibleIds(AppDatabase db) async =>
+        (await db.watchUserQuestions().first).map((q) => q.id).toList();
+
+    test('a question imported on one device reaches the other', () async {
+      await phone.upsertUserQuestions([personal('me_intro')], nowMs: 10);
+
+      await serviceFor(phone).sync(uid);
+      await serviceFor(laptop).sync(uid);
+
+      expect(await visibleIds(laptop), ['me_intro']);
+      expect(await phone.unsyncedUserQuestions(), isEmpty);
+    });
+
+    test('removing questions on one device removes them on the other', () async {
+      await phone.upsertUserQuestions([personal('me_intro')], nowMs: 10);
+      await serviceFor(phone).sync(uid);
+      await serviceFor(laptop).sync(uid);
+
+      await laptop.deleteAllUserQuestions(nowMs: 20);
+      await serviceFor(laptop).sync(uid);
+      await serviceFor(phone).sync(uid);
+
+      expect(await visibleIds(phone), isEmpty);
+      expect(cloud.questions[uid]!['me_intro']!.deleted, isTrue);
+    });
+
+    test('a newer edit in the cloud beats an older unsynced local edit', () async {
+      await laptop.upsertUserQuestions([personal('me_intro', text: 'laptop')], nowMs: 30);
+      await serviceFor(laptop).sync(uid);
+      await phone.upsertUserQuestions([personal('me_intro', text: 'phone')], nowMs: 20);
+
+      await serviceFor(phone).sync(uid);
+
+      expect((await phone.watchUserQuestions().first).single.text, 'laptop');
+      expect(cloud.questions[uid]!['me_intro']!.updatedAtMs, 30);
+    });
+
+    test('re-importing after a removal brings the question back everywhere', () async {
+      await phone.upsertUserQuestions([personal('me_intro')], nowMs: 10);
+      await serviceFor(phone).sync(uid);
+      await phone.deleteAllUserQuestions(nowMs: 20);
+      await serviceFor(phone).sync(uid);
+
+      await phone.upsertUserQuestions([personal('me_intro')], nowMs: 30);
+      await serviceFor(phone).sync(uid);
+      await serviceFor(laptop).sync(uid);
+
+      expect(await visibleIds(laptop), ['me_intro']);
     });
   });
 }

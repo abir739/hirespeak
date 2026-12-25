@@ -30,7 +30,7 @@ void main() {
 
   Widget app() => ProviderScope(
         overrides: [
-          questionBankProvider.overrideWithValue(bank),
+          builtInQuestionBankProvider.overrideWithValue(bank),
           appDatabaseProvider.overrideWithValue(db),
         ],
         child: const HireSpeakApp(),

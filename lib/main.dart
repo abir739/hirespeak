@@ -16,7 +16,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [questionBankProvider.overrideWithValue(questionBank)],
+      overrides: [builtInQuestionBankProvider.overrideWithValue(questionBank)],
       child: const HireSpeakApp(),
     ),
   );

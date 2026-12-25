@@ -99,9 +99,14 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
   Widget build(BuildContext context) {
     final q = ref.watch(questionBankProvider).byId(widget.questionId);
     if (q == null) {
+      final stillLoading = ref.watch(userQuestionsProvider).isLoading;
       return Scaffold(
         appBar: AppBar(title: const Text('Practice session')),
-        body: const Center(child: Text('This question is no longer in the library.')),
+        body: Center(
+          child: stillLoading
+              ? const CircularProgressIndicator()
+              : const Text('This question is no longer in the library.'),
+        ),
       );
     }
     final ctrl = ref.watch(practiceControllerProvider(widget.questionId));
