@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Each signed-in user can only reach their own documents:
+//
+//   users/{uid}                 settings
+//   users/{uid}/sessions/{id}   practice sessions
+//   users/{uid}/questions/{id}  the user's own questions (with tombstones)
+//
+// Everything else, including the old top-level "questions" collection, is
+// closed. Questions ship inside the app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidSession(sessionId) {
+      let s = request.resource.data;
+      return s.keys().hasOnly([
+               'sessionId', 'questionId', 'transcript', 'coveredKeywords',
+               'missingKeywords', 'score', 'timestampMs', 'durationSec'
+             ])
+          && s.sessionId == sessionId
+          && s.questionId is string && s.questionId.size() <= 200
+          && s.transcript is string && s.transcript.size() <= 20000
+          && s.coveredKeywords is list && s.coveredKeywords.size() <= 50
+          && s.missingKeywords is list && s.missingKeywords.size() <= 50
+          && s.score is int && s.score >= 0 && s.score <= 100
+          && s.timestampMs is int
+          && s.durationSec is int && s.durationSec >= 0;
+    }
+
+    function isValidUserDoc() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['settings', 'settingsUpdatedAtMs'])
+          && (!('settings' in d) || d.settings is map)
+          && (!('settingsUpdatedAtMs' in d) || d.settingsUpdatedAtMs is int);
+    }
+
+    function isValidUserQuestion(questionId) {
+      let q = request.resource.data;
+      return q.keys().hasOnly(['question', 'deleted', 'updatedAtMs'])
+          && questionId.matches('me_.*')
+          && q.question is map && q.question.id == questionId
+          && q.deleted is bool
+          && q.updatedAtMs is int;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserDoc();
+
+      match /sessions/{sessionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidSession(sessionId);
+      }
+
+      match /questions/{questionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidUserQuestion(questionId);
+      }
+    }
+  }
+}

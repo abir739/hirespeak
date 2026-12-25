@@ -7,7 +7,8 @@ import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../logic/practice_controller.dart';
-import '../logic/question_library_provider.dart';
+import '../../../data/models/question.dart';
+import '../logic/question_bank_provider.dart';
 
 final speechToTextProvider = Provider<SpeechToText>((ref) {
   final stt = SpeechToText();
@@ -96,7 +97,18 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final q = ref.watch(questionLibraryProvider).byId(widget.questionId);
+    final q = ref.watch(questionBankProvider).byId(widget.questionId);
+    if (q == null) {
+      final stillLoading = ref.watch(userQuestionsProvider).isLoading;
+      return Scaffold(
+        appBar: AppBar(title: const Text('Practice session')),
+        body: Center(
+          child: stillLoading
+              ? const CircularProgressIndicator()
+              : const Text('This question is no longer in the library.'),
+        ),
+      );
+    }
     final ctrl = ref.watch(practiceControllerProvider(widget.questionId));
     final notifier = ref.read(practiceControllerProvider(widget.questionId).notifier);
 
@@ -114,37 +126,21 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            Text('Question', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              '${q.language.label} • ${q.category.label}',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.textMuted),
+            ),
             const SizedBox(height: 8),
             Text(q.text, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-
-            // Model answer card
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Model answer', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    Text(q.modelAnswer),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: q.keywords.take(8).map((kw) {
-                        return Chip(
-                          label: Text(kw),
-                          side: const BorderSide(color: Colors.grey),
-                          backgroundColor: Colors.white,
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
+            if (q.intent.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'What they are testing: ${q.intent}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
               ),
-            ),
+            ],
+            const SizedBox(height: 12),
+            _ModelAnswerCard(question: q),
 
             const SizedBox(height: 20),
             Text('Your answer', style: Theme.of(context).textTheme.titleMedium),
@@ -216,7 +212,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
               )
             else
               Text(
-                'Goal: 2–5 minutes. Focus on structure (context → action → result).',
+                'Aim for 60–90 seconds. Structure: situation → task → action → result.',
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium
@@ -244,8 +240,11 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
     notifier.setListening(true);
     _startCountdown(notifier);
 
+    final language = ref.read(questionBankProvider).byId(widget.questionId)?.language;
+
     try {
       await stt.listen(
+        localeId: language?.speechLocaleId,
         listenOptions: SpeechListenOptions(
           listenMode: ListenMode.dictation,
           partialResults: true,
@@ -314,5 +313,41 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
   void _finish(BuildContext context, PracticeController notifier) {
     final result = notifier.buildResultAndPersist();
     context.push('/practice/feedback/${result.sessionId}');
+  }
+}
+
+/// Model answer and keywords, collapsed by default so the user answers first.
+class _ModelAnswerCard extends StatelessWidget {
+  const _ModelAnswerCard({required this.question});
+
+  final Question question;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        title: const Text('Model answer'),
+        subtitle: const Text('Try answering first, then compare.'),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(question.modelAnswer),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final kw in question.keywords.take(8))
+                Chip(
+                  label: Text(kw),
+                  side: const BorderSide(color: Colors.grey),
+                  backgroundColor: Colors.white,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

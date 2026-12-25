@@ -1,0 +1,282 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import '../models/question.dart';
+import '../models/session_result.dart';
+import '../models/stored_user_question.dart';
+import '../models/user_settings.dart';
+
+part 'app_database.g.dart';
+
+/// Stores a list of strings as a JSON array in a text column.
+class StringListConverter extends TypeConverter<List<String>, String> {
+  const StringListConverter();
+
+  @override
+  List<String> fromSql(String fromDb) => (jsonDecode(fromDb) as List).cast<String>();
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
+}
+
+/// One answered question. Rows are never edited after insertion, only
+/// marked as synced, so merging devices is a simple union by id.
+@DataClassName('SessionRow')
+class Sessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get questionId => text()();
+  TextColumn get transcript => text()();
+  TextColumn get coveredKeywords => text().map(const StringListConverter())();
+  TextColumn get missingKeywords => text().map(const StringListConverter())();
+  IntColumn get score => integer()();
+  IntColumn get timestampMs => integer()();
+  IntColumn get durationSec => integer()();
+
+  /// When the session was last confirmed in the cloud; null until then.
+  IntColumn get syncedAtMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Small JSON documents, such as the user's settings, with the time they
+/// last changed.
+@DataClassName('KeyValueRow')
+class KeyValues extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+/// Questions the user imported (for example answers based on their own CV).
+/// Deleting keeps a tombstone row so the deletion can sync to other devices.
+@DataClassName('UserQuestionRow')
+class UserQuestions extends Table {
+  TextColumn get id => text()();
+
+  /// The question as JSON; kept as-is when the question is deleted.
+  TextColumn get json => text()();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAtMs => integer()();
+  IntColumn get syncedAtMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
+
+  static const _settingsKey = 'settings';
+
+  static QueryExecutor _openDefault() {
+    return driftDatabase(
+      name: 'hirespeak',
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    );
+  }
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.createTable(userQuestions);
+        },
+      );
+
+  // ---------------------------------------------------------------------------
+  // Sessions
+
+  /// All sessions, newest first, updated whenever the table changes.
+  Stream<List<SessionResult>> watchSessions() {
+    final query = select(sessions)..orderBy([(s) => OrderingTerm.desc(s.timestampMs)]);
+    return query.map(_toSession).watch();
+  }
+
+  Future<List<SessionResult>> allSessions() {
+    final query = select(sessions)..orderBy([(s) => OrderingTerm.desc(s.timestampMs)]);
+    return query.map(_toSession).get();
+  }
+
+  /// Saves a session recorded on this device; it still has to be synced.
+  Future<void> insertSession(SessionResult session) {
+    return into(sessions).insert(_toCompanion(session));
+  }
+
+  /// Adds sessions that already exist in the cloud. Sessions this device
+  /// already has are left untouched.
+  Future<void> insertSyncedSessions(List<SessionResult> remote, {required int syncedAtMs}) {
+    return batch((b) {
+      b.insertAll(
+        sessions,
+        [for (final s in remote) _toCompanion(s, syncedAtMs: syncedAtMs)],
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+  }
+
+  Future<List<SessionResult>> unsyncedSessions() {
+    final query = select(sessions)..where((s) => s.syncedAtMs.isNull());
+    return query.map(_toSession).get();
+  }
+
+  Future<void> markSynced(Iterable<String> ids, {required int syncedAtMs}) {
+    return (update(sessions)..where((s) => s.id.isIn(ids)))
+        .write(SessionsCompanion(syncedAtMs: Value(syncedAtMs)));
+  }
+
+  Future<void> deleteAllSessions() => delete(sessions).go();
+
+  SessionResult _toSession(SessionRow row) => SessionResult(
+        sessionId: row.id,
+        questionId: row.questionId,
+        transcript: row.transcript,
+        coveredKeywords: row.coveredKeywords,
+        missingKeywords: row.missingKeywords,
+        score: row.score,
+        timestampMs: row.timestampMs,
+        durationSec: row.durationSec,
+      );
+
+  SessionsCompanion _toCompanion(SessionResult s, {int? syncedAtMs}) => SessionsCompanion.insert(
+        id: s.sessionId,
+        questionId: s.questionId,
+        transcript: s.transcript,
+        coveredKeywords: s.coveredKeywords,
+        missingKeywords: s.missingKeywords,
+        score: s.score,
+        timestampMs: s.timestampMs,
+        durationSec: s.durationSec,
+        syncedAtMs: Value(syncedAtMs),
+      );
+
+  // ---------------------------------------------------------------------------
+  // Settings
+
+  Stream<UserSettings> watchSettings() {
+    final query = select(keyValues)..where((kv) => kv.key.equals(_settingsKey));
+    return query.watchSingleOrNull().map(
+          (row) => row == null ? UserSettings.initial : _decodeSettings(row.value),
+        );
+  }
+
+  Future<TimestampedSettings?> readSettings() async {
+    final query = select(keyValues)..where((kv) => kv.key.equals(_settingsKey));
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+    return TimestampedSettings(_decodeSettings(row.value), row.updatedAtMs);
+  }
+
+  Future<void> writeSettings(TimestampedSettings value) {
+    return into(keyValues).insertOnConflictUpdate(
+      KeyValuesCompanion.insert(
+        key: _settingsKey,
+        value: jsonEncode(value.settings.toJson()),
+        updatedAtMs: value.updatedAtMs,
+      ),
+    );
+  }
+
+  UserSettings _decodeSettings(String raw) =>
+      UserSettings.fromJson((jsonDecode(raw) as Map).cast<String, Object?>());
+
+  // ---------------------------------------------------------------------------
+  // User questions
+
+  /// The user's questions that are not deleted, sorted by id.
+  Stream<List<Question>> watchUserQuestions() {
+    final query = select(userQuestions)
+      ..where((q) => q.deleted.equals(false))
+      ..orderBy([(q) => OrderingTerm.asc(q.id)]);
+    return query.map((row) => Question.fromJson(_decodeJson(row.json))).watch();
+  }
+
+  /// Adds or replaces questions; they are synced afterwards.
+  Future<void> upsertUserQuestions(List<Question> questions, {required int nowMs}) {
+    return batch((b) {
+      b.insertAllOnConflictUpdate(userQuestions, [
+        for (final q in questions)
+          UserQuestionsCompanion.insert(
+            id: q.id,
+            json: jsonEncode(q.toJson()),
+            deleted: const Value(false),
+            updatedAtMs: nowMs,
+            syncedAtMs: const Value(null),
+          ),
+      ]);
+    });
+  }
+
+  /// Marks every user question as deleted, keeping tombstones for sync.
+  Future<void> deleteAllUserQuestions({required int nowMs}) {
+    return (update(userQuestions)..where((q) => q.deleted.equals(false))).write(
+      UserQuestionsCompanion(
+        deleted: const Value(true),
+        updatedAtMs: Value(nowMs),
+        syncedAtMs: const Value(null),
+      ),
+    );
+  }
+
+  Future<List<StoredUserQuestion>> unsyncedUserQuestions() {
+    final query = select(userQuestions)..where((q) => q.syncedAtMs.isNull());
+    return query.map(_toStored).get();
+  }
+
+  Future<List<StoredUserQuestion>> allUserQuestionRecords() => select(userQuestions).map(_toStored).get();
+
+  /// Marks these exact versions as synced. A question changed again since it
+  /// was read keeps its newer, still unsynced version.
+  Future<void> markUserQuestionsSynced(Iterable<StoredUserQuestion> versions, {required int syncedAtMs}) {
+    return batch((b) {
+      for (final v in versions) {
+        b.update(
+          userQuestions,
+          UserQuestionsCompanion(syncedAtMs: Value(syncedAtMs)),
+          where: (q) => q.id.equals(v.id) & q.updatedAtMs.equals(v.updatedAtMs),
+        );
+      }
+    });
+  }
+
+  /// Stores cloud versions that are newer than the local ones.
+  Future<void> applyRemoteUserQuestions(List<StoredUserQuestion> remote, {required int syncedAtMs}) {
+    return transaction(() async {
+      final local = {for (final r in await allUserQuestionRecords()) r.id: r};
+      final newer = remote.where((r) => (local[r.id]?.updatedAtMs ?? -1) < r.updatedAtMs).toList();
+      if (newer.isEmpty) return;
+      await batch((b) {
+        b.insertAllOnConflictUpdate(userQuestions, [
+          for (final r in newer)
+            UserQuestionsCompanion.insert(
+              id: r.id,
+              json: jsonEncode(r.json),
+              deleted: Value(r.deleted),
+              updatedAtMs: r.updatedAtMs,
+              syncedAtMs: Value(syncedAtMs),
+            ),
+        ]);
+      });
+    });
+  }
+
+  StoredUserQuestion _toStored(UserQuestionRow row) => StoredUserQuestion(
+        id: row.id,
+        json: _decodeJson(row.json),
+        deleted: row.deleted,
+        updatedAtMs: row.updatedAtMs,
+      );
+
+  Map<String, Object?> _decodeJson(String raw) => (jsonDecode(raw) as Map).cast<String, Object?>();
+}
