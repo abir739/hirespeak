@@ -6,7 +6,7 @@ HireSpeak is a personal Flutter app for rehearsing interview questions in a seco
 
 It is built for one person, runs on **Android and the web**, and uses **free services only**.
 
-> Status: early development. Milestone 1 (foundations) is done. See the [roadmap](docs/ROADMAP.md) for what comes next.
+> Status: early development. Milestones 1 (foundations) and 2 (practice) are done. See the [roadmap](docs/ROADMAP.md) for what comes next.
 
 ---
 
@@ -14,7 +14,13 @@ It is built for one person, runs on **Android and the web**, and uses **free ser
 
 - **Bilingual question bank**: 25 English and 21 French questions across HR, behavioural, technical and CV deep-dive categories. The French set follows interview conventions in France (vouvoiement, salary expectations, typical questions).
 - **"What they are really testing"** shown with each question.
-- **Answer out loud or type**: the device's speech recognition listens in the question's language (`en_US` or `fr_FR`).
+- **Record your answer, then fix the transcript**: a timer shows the 45-second to 2-minute target while you speak.
+  - **Android**: the answer is recorded and transcribed **on the phone** with Whisper (base model, 148 MB, downloaded once from the Profile screen). Audio never leaves the device.
+  - **Web**: the browser shows live captions while you speak (in Chrome, the browser sends the audio to Google's speech service), and the recording can be replayed until you close the tab.
+  - You can always correct misheard words, or type instead of speaking.
+- **Delivery feedback**, calculated on the device: answer length, words per minute, filler words (*um, you know, basically* / *euh, du coup, en fait, genre*) and long pauses.
+- **Playback** of your answer. On Android, the 30 newest recordings are kept.
+- **Practice history** with every transcript, score and delivery summary.
 - **Model answer hidden until you try**, then shown with its key phrases.
 - **Keyword feedback** that understands accents and apostrophes, so `l'equipe` matches `équipe`.
 - **Personal questions**: import your own questions and answers (for example, based on your CV) from a JSON file kept outside the repository.
@@ -22,7 +28,7 @@ It is built for one person, runs on **Android and the web**, and uses **free ser
 - **Local-first storage** (SQLite through Drift) on Android and in the browser, with **sync between devices** through Firestore when signed in.
 - **Email and password sign-in** (Firebase Auth). Required on Android; the web build currently runs without Firebase and keeps data in the browser.
 
-Not built yet (see the roadmap): audio recording and playback, speaking metrics, AI feedback, pronunciation practice, voice mock interviews.
+Not built yet (see the roadmap): AI feedback, pronunciation practice, voice mock interviews.
 
 ---
 
@@ -30,7 +36,10 @@ Not built yet (see the roadmap): audio recording and playback, speaking metrics,
 
 ```
 lib/
-  core/        text normalization, theme, router, Firebase setup, shared widgets
+  core/
+    speech/      recorder, speech engines (Whisper / browser), speaking metrics
+    text/        accent- and apostrophe-aware normalization
+    ...          theme, router, Firebase setup, shared widgets
   data/
     models/      Question, SessionResult, UserSettings, ...
     questions/   built-in bank (JSON assets) + personal questions
@@ -44,12 +53,15 @@ assets/questions/   en.json, fr.json (the built-in bank)
 **Design decisions**
 
 - **Local first.** The UI only reads from the local database. Sync runs in the background, so the app never waits for the network.
+- **One speech interface, two engines.** Android records first and then transcribes with Whisper, because Android's own recognizer can't share the microphone with a recorder. The web uses the browser's live recognition. Conditional imports keep the native Whisper code out of the web build.
+- **Downloads are verified.** The speech model is checked against its size and SHA-256 before use, so an interrupted download never leaves a broken model.
+- **Audio stays local.** Sessions sync; recordings don't. Speaking metrics are small numbers that sync with the session.
 - **Progress is calculated, never stored.** Streak and XP come from the session history, so two devices that share the same sessions always agree.
 - **Simple, safe sync.** Sessions are append-only and merged by id. Settings and personal questions use last-write-wins, and deletions sync as tombstones. Every step can be repeated safely, so an interrupted sync is finished by the next one.
 - **Personal data never ships in a build.** Assets end up in every APK and web build, so personal answers are imported at runtime and stored only in your database and your private Firestore documents.
 - **Content is tested like code.** Tests read the real question files and check, for example, that every keyword appears in its model answer.
 
-**Stack:** Flutter, Riverpod, go_router, Drift (SQLite / WebAssembly), Firebase Auth and Firestore (free Spark plan), speech_to_text, GitHub Actions.
+**Stack:** Flutter, Riverpod, go_router, Drift (SQLite / WebAssembly), Firebase Auth and Firestore (free Spark plan), record, just_audio, whisper.cpp (through whisper_ggml), the Web Speech API (through speech_to_text), GitHub Actions.
 
 ---
 
@@ -77,6 +89,8 @@ The Android app uses the Firebase project in `android/app/google-services.json`.
 ```bash
 firebase deploy --only firestore:rules
 ```
+
+Redeploy them whenever `firestore.rules` changes: for example, sessions with speaking metrics are rejected by older rules, and sync then shows an error until the new rules are live.
 
 To enable Firebase on the web build, run `flutterfire configure` for the web platform and initialize Firebase with the generated options.
 
@@ -110,10 +124,12 @@ In the **Library** screen, use **Import my questions** to load a JSON file in th
 
 ## Testing
 
-- Unit tests: text normalization, keyword feedback, question parsing, progress calculation, settings.
-- Database tests on in-memory SQLite, including the schema migration.
+- Unit tests: text normalization, keyword feedback, speaking metrics in both languages, question parsing, progress calculation, settings.
+- Verified-download tests against a local HTTP server (wrong size, wrong checksum, errors, no leftover files).
+- Practice-session tests with a fake recorder and speech engine: record, transcribe, correct, retake, failures, recording clean-up.
+- Database tests on in-memory SQLite, including both schema migrations.
 - Sync tests with two simulated devices and a fake cloud.
-- Widget tests for onboarding.
+- Widget tests for onboarding and the practice flow.
 - Content tests on the real question files.
 
 CI runs code-generation checks, analysis and tests on every push and pull request, then builds the web app and an Android APK.
