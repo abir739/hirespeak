@@ -1,0 +1,279 @@
+{
+  "questions": [
+    {
+      "id": "en_hr_about_you",
+      "language": "en",
+      "category": "hr",
+      "text": "Tell me about yourself.",
+      "intent": "Whether you can tell a clear 60-second story that links your experience to this role.",
+      "modelAnswer": "I'm a mobile developer with a few years of experience building Flutter apps for iOS and Android. In my current role I work on apps that are live in the stores, and I've grown from implementing features to owning parts of the architecture and the release process. I enjoy making apps that are reliable and pleasant to use, and I care about testing and clean code. Now I'm looking for a team where I can work on a product with more users and keep growing technically.",
+      "keywords": ["mobile developer", "experience", "current role", "architecture", "release", "looking for"],
+      "tags": ["intro"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_hr_why_leave",
+      "language": "en",
+      "category": "hr",
+      "text": "Why are you looking for a new role?",
+      "intent": "Your motivation, and that you are moving toward something rather than running away.",
+      "modelAnswer": "I've learned a lot in my current job and I'm proud of what we built. The product is now stable, which makes this a good moment for my next step. I want to work at a bigger scale, with more users and a larger engineering team, where I can learn from experienced engineers and still own meaningful parts of the app. This role matches that very well.",
+      "keywords": ["learned", "proud", "next step", "scale", "learn from", "own"],
+      "tags": ["motivation"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_hr_why_company",
+      "language": "en",
+      "category": "hr",
+      "text": "Why do you want to work for us?",
+      "intent": "Whether you researched the company and whether your skills fit their real problems.",
+      "modelAnswer": "I like your product because it solves a real problem for a lot of people, and I've read about how your team approaches quality. The role asks for strong Flutter experience and ownership of releases, which is very close to what I do every day. I also like that your engineers write about their work publicly; it tells me you value learning. I'd love to bring my experience to a product with your reach.",
+      "keywords": ["product", "problem", "role", "experience", "team", "value"],
+      "tags": ["motivation", "research"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_hr_strengths",
+      "language": "en",
+      "category": "hr",
+      "text": "What are your greatest strengths?",
+      "intent": "Self-awareness, backed by concrete examples instead of adjectives.",
+      "modelAnswer": "My main strength is ownership: when I take on a feature, I follow it from design to release and monitor it afterwards. For example, I set up an automated release pipeline so we could ship every few weeks without stress. A second strength is that I explain technical decisions clearly, which helps when I work with designers and product managers.",
+      "keywords": ["strength", "ownership", "for example", "release", "explain", "work with"],
+      "tags": ["self-awareness"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_hr_weakness",
+      "language": "en",
+      "category": "hr",
+      "text": "What is your greatest weakness?",
+      "intent": "Honesty and a real plan for improvement, not a disguised strength.",
+      "modelAnswer": "One weakness I've worked on: I used to spend too long polishing a solution before showing it to anyone. It made me slower and sometimes I polished the wrong thing. Now I timebox my work, share a draft early, and ask for feedback before going further. It has made my reviews faster and my results closer to what the team actually needs.",
+      "keywords": ["used to", "weakness", "timebox", "early", "feedback", "now"],
+      "tags": ["self-awareness"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_hr_five_years",
+      "language": "en",
+      "category": "hr",
+      "text": "Where do you see yourself in five years?",
+      "intent": "Ambition that fits the company, and that you plan to stay and grow.",
+      "modelAnswer": "In five years I'd like to be a senior mobile engineer who people trust with the hardest parts of the app, like architecture and performance. I'd also like to mentor other developers and help shape technical decisions. I see this role as a strong step in that direction, because it would let me grow inside a product team rather than move around.",
+      "keywords": ["senior", "trust", "architecture", "mentor", "grow", "direction"],
+      "tags": ["career"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_hr_why_hire",
+      "language": "en",
+      "category": "hr",
+      "text": "Why should we hire you?",
+      "intent": "A short, confident summary of the value you bring, matched to the job description.",
+      "modelAnswer": "You need someone who can ship reliable Flutter features quickly and own them in production. That's what I've been doing: I've built features end to end, written the tests that protect them, and released them to both stores. I also work well with design and backend teams. I'm confident I can contribute from the first weeks and keep growing with the team.",
+      "keywords": ["you need", "ship", "end to end", "tests", "both stores", "contribute"],
+      "tags": ["closing"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_hr_salary",
+      "language": "en",
+      "category": "hr",
+      "text": "What are your salary expectations?",
+      "intent": "That you know your market value and can talk about money calmly.",
+      "modelAnswer": "Based on my research for this kind of role and location, and on my experience, I'm looking for a range between X and Y per year. That said, the total package matters to me, including growth opportunities and remote flexibility. I'm happy to discuss what fits within your budget for this position.",
+      "keywords": ["research", "range", "experience", "package", "growth", "discuss"],
+      "tags": ["salary"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_hr_remote",
+      "language": "en",
+      "category": "hr",
+      "text": "How do you work effectively in a remote team?",
+      "intent": "Self-management, written communication and time-zone overlap.",
+      "modelAnswer": "I make my work visible without needing meetings: clear tickets, small pull requests with good descriptions, and regular updates in the team channel. I raise blockers early instead of waiting. I also keep fixed working hours that overlap with the team, and I like making team rules explicit in writing so everyone works the same way.",
+      "keywords": ["visible", "pull requests", "updates", "blockers", "overlap", "writing"],
+      "tags": ["remote"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_hr_your_questions",
+      "language": "en",
+      "category": "hr",
+      "text": "Do you have any questions for us?",
+      "intent": "Curiosity and seriousness; never answer \"no\".",
+      "modelAnswer": "Yes, a few. What does a successful first ninety days look like in this role? How is the mobile codebase structured, and what is the biggest technical challenge right now? And how often do you release, and who owns the release process?",
+      "keywords": ["first ninety days", "codebase", "challenge", "release"],
+      "tags": ["closing"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_beh_conflict",
+      "language": "en",
+      "category": "behavioural",
+      "text": "Tell me about a time you disagreed with a teammate.",
+      "intent": "Whether you can disagree with data and respect, then commit to the decision.",
+      "modelAnswer": "On one project, a teammate and I disagreed about how to structure a new feature. Instead of arguing opinions, I wrote down the trade-offs of both approaches and built a small prototype. We reviewed it together with our lead and chose a mix of both ideas. What I learned is that writing the trade-offs down turns a debate into a decision.",
+      "keywords": ["disagreed", "trade-offs", "prototype", "together", "decision", "learned"],
+      "tags": ["star", "teamwork"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_beh_deadline",
+      "language": "en",
+      "category": "behavioural",
+      "text": "Tell me about a time you had to deliver under a tight deadline.",
+      "intent": "Prioritisation, scope negotiation, and keeping quality under pressure.",
+      "modelAnswer": "We had a firm deadline: a feature had to be ready before a seasonal launch, and the estimate was longer than the time we had. I split the work into what was essential for launch and what could follow in the next release, and agreed on that scope with the product manager. We shipped the essential part on time, with tests, and the rest went out two weeks later.",
+      "keywords": ["deadline", "essential", "next release", "agreed", "on time", "tests"],
+      "tags": ["star", "prioritisation"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_beh_mistake",
+      "language": "en",
+      "category": "behavioural",
+      "text": "Tell me about a mistake you made and what you learned.",
+      "intent": "Accountability and learning, without blaming others.",
+      "modelAnswer": "Once I made a mistake: I merged a change without testing it on an older Android version, and it caused a crash for some users. I owned it immediately, rolled back the release, and fixed the issue the same day. Afterwards I added that Android version to our test devices and a check to our release checklist. Since then we haven't had that kind of issue again.",
+      "keywords": ["mistake", "owned", "rolled back", "fixed", "checklist", "since then"],
+      "tags": ["star", "accountability"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_beh_prod_bug",
+      "language": "en",
+      "category": "behavioural",
+      "text": "Tell me about a difficult bug you fixed in production.",
+      "intent": "Calm debugging under pressure, ownership, and preventing it from coming back.",
+      "modelAnswer": "After a release, some users saw their booking stuck in a loading state. I checked our crash reports and logs, reproduced it on a slow network, and found a race condition between two requests. I fixed it, shipped a patch the next day, and added a test that simulates the slow network so the bug can't come back.",
+      "keywords": ["users", "logs", "reproduced", "race condition", "patch", "test"],
+      "tags": ["star", "debugging"],
+      "difficulty": 3
+    },
+    {
+      "id": "en_beh_feedback",
+      "language": "en",
+      "category": "behavioural",
+      "text": "Tell me about a time you received difficult feedback.",
+      "intent": "Openness to criticism and visible change afterwards.",
+      "modelAnswer": "In a code review, a senior engineer told me my pull requests were too big to review properly. At first the feedback was hard to hear, but they were right. I started splitting my work into smaller pull requests, each with a clear description. Reviews became faster, and I got more useful comments.",
+      "keywords": ["feedback", "code review", "right", "smaller", "description", "faster"],
+      "tags": ["star", "growth"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_tech_state_management",
+      "language": "en",
+      "category": "technical",
+      "text": "How do you choose a state management approach in Flutter?",
+      "intent": "Real trade-off thinking, not loyalty to one library.",
+      "modelAnswer": "I start from the team and the app, not the library. Bloc gives a very explicit event-to-state flow, which is great for complex screens and teams that want strict structure. Riverpod is more flexible, compile-safe, and makes dependency injection and testing easy. Whatever we choose, the most important thing is that the whole team applies it consistently.",
+      "keywords": ["team", "bloc", "riverpod", "testing", "dependency injection", "consistently"],
+      "tags": ["flutter", "architecture"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_tech_architecture",
+      "language": "en",
+      "category": "technical",
+      "text": "How do you structure a Flutter app so it scales with the team?",
+      "intent": "Architecture maturity: separation of concerns, modularity and testability.",
+      "modelAnswer": "I separate the app into presentation, domain and data layers, so business rules don't depend on Flutter or on the API. Each feature lives in its own folder, and when the app grows I split shared code into packages. Dependency injection keeps each layer testable on its own. This lets several people work in parallel without stepping on each other.",
+      "keywords": ["layers", "domain", "feature", "packages", "dependency injection", "parallel"],
+      "tags": ["flutter", "architecture"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_tech_offline",
+      "language": "en",
+      "category": "technical",
+      "text": "How do you handle networking errors and offline mode?",
+      "intent": "Robustness when the network is slow, fails or disappears.",
+      "modelAnswer": "I keep networking in the data layer behind a repository, so the UI never sees raw exceptions. Errors are mapped to clear failure types that screens can display. For offline mode, I cache data locally and show it first, then refresh when the connection comes back. For important actions, like a payment, the server stays the source of truth.",
+      "keywords": ["repository", "exceptions", "failure", "cache", "offline", "source of truth"],
+      "tags": ["networking", "offline"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_tech_performance",
+      "language": "en",
+      "category": "technical",
+      "text": "How do you find and fix performance problems in a Flutter app?",
+      "intent": "That you measure first, then fix the real bottleneck.",
+      "modelAnswer": "I measure first with Flutter DevTools in profile mode, looking at rebuilds, frame times and memory. The usual fixes are limiting rebuilds by scoping state tightly, using const widgets, and building long lists lazily. Heavy work like image processing goes to an isolate so the UI stays smooth. Then I measure again to confirm the improvement.",
+      "keywords": ["measure", "devtools", "rebuilds", "const", "isolate", "confirm"],
+      "tags": ["flutter", "performance"],
+      "difficulty": 3
+    },
+    {
+      "id": "en_tech_testing",
+      "language": "en",
+      "category": "technical",
+      "text": "What is your testing strategy for a mobile app?",
+      "intent": "Tests that protect releases, not just a coverage number.",
+      "modelAnswer": "I focus tests where bugs are most expensive, like payments and core flows. Unit tests cover business rules, widget tests cover UI states, and golden tests catch visual regressions in shared components. A few end-to-end tests cover the main user journeys. All of them run in CI, so nothing is merged without passing.",
+      "keywords": ["expensive", "unit tests", "widget tests", "golden", "end-to-end", "ci"],
+      "tags": ["testing"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_tech_native",
+      "language": "en",
+      "category": "technical",
+      "text": "How do you communicate between Flutter and native code?",
+      "intent": "Whether you can go native when a plugin isn't enough.",
+      "modelAnswer": "I use platform channels. Flutter sends a message, the Kotlin or Swift side does the platform work, and the result comes back to Dart asynchronously. For continuous data, like sensor updates, I use an event channel that streams values. I keep the channel contract small and typed, and I handle errors and lifecycle carefully on the native side.",
+      "keywords": ["platform channels", "kotlin", "asynchronously", "event channel", "typed", "lifecycle"],
+      "tags": ["flutter", "native", "android"],
+      "difficulty": 3
+    },
+    {
+      "id": "en_tech_release",
+      "language": "en",
+      "category": "technical",
+      "text": "Walk me through how you release an app to the stores.",
+      "intent": "That you can own the release pipeline end to end.",
+      "modelAnswer": "Our pipeline runs in CI: it runs the tests, builds the app, and signs it. Test builds go to internal testers first. After QA, we promote the build to production on Google Play and the App Store, and we tag every release in Git so we can trace any version back to its code. Automating these steps is what makes frequent releases safe.",
+      "keywords": ["pipeline", "ci", "testers", "promote", "tag", "automating"],
+      "tags": ["release", "ci-cd"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_tech_explain_simple",
+      "language": "en",
+      "category": "technical",
+      "text": "How would you explain a complex technical concept to a non-technical person?",
+      "intent": "Communication skills with product, business and clients.",
+      "modelAnswer": "I start from the problem the person cares about, then use a simple analogy. For example, I'd describe a cache as keeping a copy of a book on your desk instead of going to the library each time. I avoid jargon, explain the trade-off in plain words, and check that they understood by asking a question.",
+      "keywords": ["problem", "analogy", "for example", "jargon", "trade-off", "check"],
+      "tags": ["communication"],
+      "difficulty": 1
+    },
+    {
+      "id": "en_cv_proud_project",
+      "language": "en",
+      "category": "cv",
+      "text": "Walk me through a project you're proud of.",
+      "intent": "Whether you really built it, and can explain context, decisions and results.",
+      "modelAnswer": "One project I'm proud of is an app that several brands use from a single codebase. The challenge was to support different branding and features without copying code. I designed shared packages and moved brand differences into configuration. As a result, every fix now ships to all brands at once, and adding a new brand is mostly configuration work.",
+      "keywords": ["proud", "challenge", "designed", "configuration", "as a result", "ships"],
+      "tags": ["star", "architecture"],
+      "difficulty": 2
+    },
+    {
+      "id": "en_cv_technical_decision",
+      "language": "en",
+      "category": "cv",
+      "text": "Describe a technical decision you made and why.",
+      "intent": "Judgement: options considered, criteria, and measured outcome.",
+      "modelAnswer": "Our app loaded the same data on several screens and felt slow. I compared adding a local cache with changing the API. I chose a cache with clear rules for when to refresh, because it was faster to ship and didn't need backend changes. I measured loading time before and after, and it dropped noticeably while the data stayed correct.",
+      "keywords": ["compared", "chose", "because", "measured", "before and after", "correct"],
+      "tags": ["star", "decision"],
+      "difficulty": 3
+    }
+  ]
+}

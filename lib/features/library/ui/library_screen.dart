@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../practice/logic/question_library_provider.dart';
+import '../../../data/models/practice_language.dart';
+import '../../../data/models/question.dart';
+import '../../practice/logic/question_bank_provider.dart';
 import '../../practice/ui/practice_screen.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -12,20 +14,16 @@ class LibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
-  String? roleFilter;
-  String? typeFilter;
+  PracticeLanguage? languageFilter;
+  QuestionCategory? categoryFilter;
 
   @override
   Widget build(BuildContext context) {
-    final library = ref.watch(questionLibraryProvider);
-    final roles = library.allRoles.toList()..sort();
-    final types = library.allTypes.toList()..sort();
-
-    final questions = library.questions.where((q) {
-      if (roleFilter != null && !q.roles.contains(roleFilter)) return false;
-      if (typeFilter != null && q.type.name != typeFilter) return false;
-      return true;
-    }).toList();
+    final bank = ref.watch(questionBankProvider);
+    final questions = bank.filter(
+      languages: languageFilter == null ? null : {languageFilter!},
+      category: categoryFilter,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Library')),
@@ -36,47 +34,49 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: roleFilter,
-                    decoration: const InputDecoration(labelText: 'Role'),
+                  child: DropdownButtonFormField<PracticeLanguage?>(
+                    initialValue: languageFilter,
+                    decoration: const InputDecoration(labelText: 'Language'),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('All roles')),
-                      for (final r in roles) DropdownMenuItem(value: r, child: Text(r)),
+                      const DropdownMenuItem(value: null, child: Text('All languages')),
+                      for (final l in PracticeLanguage.values) DropdownMenuItem(value: l, child: Text(l.label)),
                     ],
-                    onChanged: (v) => setState(() => roleFilter = v),
+                    onChanged: (v) => setState(() => languageFilter = v),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: typeFilter,
-                    decoration: const InputDecoration(labelText: 'Type'),
+                  child: DropdownButtonFormField<QuestionCategory?>(
+                    initialValue: categoryFilter,
+                    decoration: const InputDecoration(labelText: 'Category'),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('All types')),
-                      for (final t in types) DropdownMenuItem(value: t, child: Text(t)),
+                      const DropdownMenuItem(value: null, child: Text('All categories')),
+                      for (final c in QuestionCategory.values) DropdownMenuItem(value: c, child: Text(c.label)),
                     ],
-                    onChanged: (v) => setState(() => typeFilter = v),
+                    onChanged: (v) => setState(() => categoryFilter = v),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: ListView.separated(
-                itemCount: questions.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 10),
-                itemBuilder: (context, i) {
-                  final q = questions[i];
-                  return Card(
-                    child: ListTile(
-                      title: Text(q.text),
-                      subtitle: Text('${q.type.name} • ${q.roles.join(", ")}'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => PracticeScreen.openWithQuestion(context, q.id),
+              child: questions.isEmpty
+                  ? const Center(child: Text('No questions match these filters.'))
+                  : ListView.separated(
+                      itemCount: questions.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) {
+                        final q = questions[i];
+                        return Card(
+                          child: ListTile(
+                            title: Text(q.text),
+                            subtitle: Text('${q.language.label} • ${q.category.label}'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => PracticeScreen.openWithQuestion(context, q.id),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -84,4 +84,3 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 }
-

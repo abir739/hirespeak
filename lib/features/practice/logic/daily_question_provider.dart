@@ -1,21 +1,18 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/models/question.dart';
-import 'question_library_provider.dart';
 import '../../progress/logic/progress_provider.dart';
+import 'question_bank_provider.dart';
 
 final dailyQuestionProvider = Provider<DailyQuestion>((ref) {
-  final library = ref.watch(questionLibraryProvider);
-  final progress = ref.watch(progressProvider);
+  final bank = ref.watch(questionBankProvider);
+  final languages = ref.watch(progressProvider.select((p) => p.practiceLanguages));
 
-  final roleQuestions = library.questions.where((q) => q.roles.contains(progress.targetRole)).toList();
-  final candidates = roleQuestions.isNotEmpty ? roleQuestions : library.questions;
+  final inLanguages = bank.filter(languages: languages);
+  final candidates = inLanguages.isNotEmpty ? inLanguages : bank.questions;
 
-  return DailyQuestionResolver(candidates).resolve();
+  return DailyQuestionResolver(candidates).resolve(DateTime.now());
 });
 
 class DailyQuestion {
@@ -25,22 +22,19 @@ class DailyQuestion {
   final Question question;
 }
 
+/// Picks one question per calendar day, rotating through [questions] in
+/// order so consecutive days never repeat until the list is exhausted.
 class DailyQuestionResolver {
-  DailyQuestionResolver(this.questions);
+  DailyQuestionResolver(this.questions) : assert(questions.isNotEmpty);
 
   final List<Question> questions;
 
-  DailyQuestion resolve() {
-    final now = DateTime.now();
-    final dateIso = DateFormat('yyyy-MM-dd').format(now);
-    final seed = utf8.encode(dateIso).fold<int>(0, (acc, b) => acc + b);
-    final idx = seed % questions.length;
-    return DailyQuestion(dateIso: dateIso, question: questions[idx]);
+  DailyQuestion resolve(DateTime now) {
+    final day = DateTime.utc(now.year, now.month, now.day);
+    final daysSinceEpoch = day.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    return DailyQuestion(
+      dateIso: DateFormat('yyyy-MM-dd').format(day),
+      question: questions[daysSinceEpoch % questions.length],
+    );
   }
 }
-
-final dailyQuestionIdOverrideProvider = FutureProvider<String?>((ref) async {
-  final prefs = await SharedPreferences.getInstance();
-  return prefs.getString('dailyQuestionOverrideId');
-});
-

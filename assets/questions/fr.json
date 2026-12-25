@@ -1,0 +1,224 @@
+{
+  "questions": [
+    {
+      "id": "fr_hr_presentez_vous",
+      "language": "fr",
+      "category": "hr",
+      "text": "Présentez-vous.",
+      "intent": "Savoir raconter un parcours clair en une minute et le relier au poste.",
+      "modelAnswer": "Je suis développeuse mobile, avec plusieurs années d'expérience sur des applications Flutter pour iOS et Android. Dans mon poste actuel, je travaille sur des applications publiées sur les stores, et je suis passée de l'implémentation de fonctionnalités à la responsabilité d'une partie de l'architecture et des mises en production. J'aime créer des applications fiables et agréables à utiliser, et j'accorde beaucoup d'importance aux tests. Aujourd'hui, je cherche une équipe où je pourrai travailler sur un produit à plus grande échelle et continuer à progresser.",
+      "keywords": ["développeuse mobile", "expérience", "poste actuel", "architecture", "mises en production", "je cherche"],
+      "tags": ["intro"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_hr_pourquoi_partir",
+      "language": "fr",
+      "category": "hr",
+      "text": "Pourquoi souhaitez-vous quitter votre poste actuel ?",
+      "intent": "Votre motivation : aller vers quelque chose, et non fuir une situation.",
+      "modelAnswer": "J'ai beaucoup appris dans mon poste actuel et je suis fière de ce que nous avons construit. Le produit est maintenant stable, c'est donc le bon moment pour franchir une nouvelle étape. Je souhaite travailler à plus grande échelle, avec plus d'utilisateurs et une équipe plus large, où je pourrai apprendre d'ingénieurs expérimentés tout en restant responsable de parties importantes de l'application.",
+      "keywords": ["appris", "fière", "stable", "nouvelle étape", "grande échelle", "apprendre"],
+      "tags": ["motivation"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_hr_pourquoi_nous",
+      "language": "fr",
+      "category": "hr",
+      "text": "Pourquoi voulez-vous rejoindre notre entreprise ?",
+      "intent": "Montrer que vous vous êtes renseignée et que votre profil répond à leurs besoins.",
+      "modelAnswer": "Votre produit répond à un vrai besoin pour beaucoup d'utilisateurs, et j'ai lu comment votre équipe aborde la qualité. Le poste demande une solide expérience Flutter et la gestion des mises en production, ce qui correspond à mon quotidien. J'apprécie aussi que vos ingénieurs partagent leur travail publiquement : cela montre que vous valorisez l'apprentissage. J'aimerais mettre mon expérience au service d'un produit comme le vôtre.",
+      "keywords": ["produit", "besoin", "équipe", "poste", "expérience", "apprentissage"],
+      "tags": ["motivation", "recherche"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_hr_qualites",
+      "language": "fr",
+      "category": "hr",
+      "text": "Quelles sont vos principales qualités ?",
+      "intent": "Connaissance de soi, avec des exemples concrets plutôt que des adjectifs.",
+      "modelAnswer": "Ma principale qualité est le sens des responsabilités : quand je prends en charge une fonctionnalité, je la suis de la conception jusqu'à la mise en production, puis je la surveille. Par exemple, j'ai automatisé notre chaîne de livraison pour pouvoir publier toutes les quelques semaines sans stress. Je sais aussi expliquer clairement mes choix techniques, ce qui facilite le travail avec les designers et les chefs de produit.",
+      "keywords": ["qualité", "responsabilités", "par exemple", "mise en production", "expliquer", "designers"],
+      "tags": ["connaissance de soi"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_hr_defauts",
+      "language": "fr",
+      "category": "hr",
+      "text": "Quel est votre principal défaut ?",
+      "intent": "Honnêteté et vrai plan d'amélioration, pas une qualité déguisée.",
+      "modelAnswer": "J'avais tendance à trop peaufiner une solution avant de la montrer. Cela me ralentissait, et parfois je peaufinais la mauvaise chose. Maintenant, je limite le temps consacré à chaque tâche, je partage une première version tôt et je demande des retours avant d'aller plus loin. Mes relectures sont plus rapides et mon travail correspond mieux aux besoins de l'équipe.",
+      "keywords": ["tendance", "peaufiner", "maintenant", "première version", "retours", "besoins"],
+      "tags": ["connaissance de soi"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_hr_cinq_ans",
+      "language": "fr",
+      "category": "hr",
+      "text": "Où vous voyez-vous dans cinq ans ?",
+      "intent": "Une ambition compatible avec l'entreprise, et l'envie d'y rester pour progresser.",
+      "modelAnswer": "Dans cinq ans, j'aimerais être ingénieure mobile senior, avec la confiance de l'équipe sur les parties les plus complexes de l'application, comme l'architecture et les performances. J'aimerais aussi accompagner des développeurs plus juniors. Ce poste est une étape importante dans cette direction, car il me permettrait d'évoluer au sein d'une équipe produit.",
+      "keywords": ["senior", "confiance", "architecture", "accompagner", "étape", "évoluer"],
+      "tags": ["carrière"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_hr_pourquoi_vous",
+      "language": "fr",
+      "category": "hr",
+      "text": "Pourquoi devrions-nous vous recruter ?",
+      "intent": "Un résumé court et assuré de ce que vous apportez, aligné sur l'offre.",
+      "modelAnswer": "Vous cherchez quelqu'un capable de livrer rapidement des fonctionnalités Flutter fiables et d'en assurer le suivi en production. C'est exactement ce que je fais : je développe des fonctionnalités de bout en bout, j'écris les tests qui les protègent et je les publie sur les deux stores. Je travaille aussi très bien avec les équipes design et backend. Je suis convaincue de pouvoir contribuer dès les premières semaines.",
+      "keywords": ["vous cherchez", "fiables", "de bout en bout", "tests", "deux stores", "contribuer"],
+      "tags": ["conclusion"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_hr_pretentions",
+      "language": "fr",
+      "category": "hr",
+      "text": "Quelles sont vos prétentions salariales ?",
+      "intent": "Connaître votre valeur sur le marché et parler d'argent avec calme.",
+      "modelAnswer": "D'après mes recherches pour ce type de poste et cette région, et compte tenu de mon expérience, je vise une rémunération entre X et Y euros bruts annuels. Cela dit, je regarde l'ensemble du package, notamment les perspectives d'évolution et la possibilité de télétravail. Je suis ouverte à la discussion selon votre budget pour ce poste.",
+      "keywords": ["recherches", "expérience", "bruts annuels", "package", "évolution", "discussion"],
+      "tags": ["salaire"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_hr_teletravail",
+      "language": "fr",
+      "category": "hr",
+      "text": "Comment travaillez-vous efficacement en télétravail ?",
+      "intent": "Autonomie, communication écrite et disponibilité sur les mêmes horaires.",
+      "modelAnswer": "Je rends mon travail visible sans multiplier les réunions : des tickets clairs, de petites pull requests bien décrites et des points réguliers sur le canal de l'équipe. Je signale les blocages tôt au lieu d'attendre. Je garde des horaires fixes qui correspondent à ceux de l'équipe, et j'aime formaliser les règles de travail par écrit pour que tout le monde avance de la même façon.",
+      "keywords": ["visible", "pull requests", "blocages", "horaires", "par écrit", "équipe"],
+      "tags": ["télétravail"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_hr_vos_questions",
+      "language": "fr",
+      "category": "hr",
+      "text": "Avez-vous des questions à nous poser ?",
+      "intent": "Curiosité et sérieux : ne jamais répondre « non ».",
+      "modelAnswer": "Oui, j'en ai quelques-unes. À quoi ressembleraient des trois premiers mois réussis dans ce poste ? Comment est organisé le code de l'application mobile, et quel est le principal défi technique en ce moment ? Et à quelle fréquence faites-vous des mises en production, et qui en est responsable ?",
+      "keywords": ["trois premiers mois", "organisé", "défi technique", "mises en production"],
+      "tags": ["conclusion"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_beh_desaccord",
+      "language": "fr",
+      "category": "behavioural",
+      "text": "Racontez-moi une situation où vous n'étiez pas d'accord avec un collègue.",
+      "intent": "Savoir exprimer un désaccord avec des faits et du respect, puis s'engager sur la décision.",
+      "modelAnswer": "Sur un projet, un collègue et moi n'étions pas d'accord sur la structure d'une nouvelle fonctionnalité. Plutôt que d'opposer nos opinions, j'ai mis par écrit les avantages et les inconvénients des deux approches, puis j'ai réalisé un petit prototype. Nous l'avons étudié ensemble avec notre responsable et nous avons combiné les deux idées. J'en retiens qu'écrire les compromis transforme un débat en décision.",
+      "keywords": ["pas d'accord", "par écrit", "prototype", "ensemble", "décision", "retiens"],
+      "tags": ["star", "équipe"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_beh_delai",
+      "language": "fr",
+      "category": "behavioural",
+      "text": "Parlez-moi d'une fois où vous avez dû livrer dans un délai très court.",
+      "intent": "Priorisation, négociation du périmètre et qualité sous pression.",
+      "modelAnswer": "Le délai était très court : une fonctionnalité devait être prête avant un lancement saisonnier, mais l'estimation dépassait le temps disponible. J'ai séparé ce qui était indispensable pour le lancement de ce qui pouvait attendre la version suivante, et j'ai validé ce périmètre avec le chef de produit. Nous avons livré la partie essentielle à temps, avec des tests, et le reste deux semaines plus tard.",
+      "keywords": ["délai", "indispensable", "version suivante", "validé", "à temps", "tests"],
+      "tags": ["star", "priorisation"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_beh_erreur",
+      "language": "fr",
+      "category": "behavioural",
+      "text": "Parlez-moi d'une erreur que vous avez commise et de ce que vous en avez appris.",
+      "intent": "Assumer ses erreurs et apprendre, sans rejeter la faute sur les autres.",
+      "modelAnswer": "Un jour, j'ai commis une erreur : j'ai fusionné une modification sans la tester sur une ancienne version d'Android, ce qui a provoqué un crash chez certains utilisateurs. Je l'ai assumé tout de suite, nous avons annulé la mise en production et j'ai corrigé le problème le jour même. Ensuite, j'ai ajouté cette version d'Android à nos appareils de test et une vérification à notre checklist de livraison.",
+      "keywords": ["erreur", "assumé", "annulé", "corrigé", "checklist", "ensuite"],
+      "tags": ["star", "responsabilité"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_beh_bug_prod",
+      "language": "fr",
+      "category": "behavioural",
+      "text": "Décrivez un bug difficile que vous avez corrigé en production.",
+      "intent": "Garder son calme, prendre ses responsabilités et empêcher le bug de revenir.",
+      "modelAnswer": "Après une mise en production, certains utilisateurs voyaient leur réservation bloquée sur un écran de chargement. J'ai analysé les rapports de crash et les logs, reproduit le problème sur un réseau lent et trouvé une concurrence entre deux requêtes. J'ai publié un correctif le lendemain et ajouté un test qui simule un réseau lent, pour que le bug ne revienne pas.",
+      "keywords": ["utilisateurs", "logs", "reproduit", "requêtes", "correctif", "test"],
+      "tags": ["star", "débogage"],
+      "difficulty": 3
+    },
+    {
+      "id": "fr_tech_gestion_etat",
+      "language": "fr",
+      "category": "technical",
+      "text": "Comment choisissez-vous une solution de gestion d'état en Flutter ?",
+      "intent": "Un vrai raisonnement sur les compromis, pas la fidélité à une bibliothèque.",
+      "modelAnswer": "Je pars de l'équipe et de l'application, pas de la bibliothèque. Bloc impose un flux très explicite entre événements et états, ce qui convient aux écrans complexes et aux équipes qui veulent un cadre strict. Riverpod est plus souple, vérifié à la compilation, et facilite l'injection de dépendances et les tests. Quel que soit le choix, l'essentiel est que toute l'équipe l'applique de façon cohérente.",
+      "keywords": ["équipe", "bloc", "riverpod", "injection de dépendances", "tests", "cohérente"],
+      "tags": ["flutter", "architecture"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_tech_architecture",
+      "language": "fr",
+      "category": "technical",
+      "text": "Comment structurez-vous une application Flutter pour qu'elle reste maintenable quand l'équipe grandit ?",
+      "intent": "Maturité en architecture : séparation des responsabilités, modularité et testabilité.",
+      "modelAnswer": "Je sépare l'application en couches présentation, domaine et données, pour que les règles métier ne dépendent ni de Flutter ni de l'API. Chaque fonctionnalité a son propre dossier, et quand l'application grandit, je déplace le code partagé dans des packages. L'injection de dépendances permet de tester chaque couche séparément, et plusieurs développeurs peuvent travailler en parallèle.",
+      "keywords": ["couches", "domaine", "règles métier", "packages", "injection de dépendances", "en parallèle"],
+      "tags": ["flutter", "architecture"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_tech_tests",
+      "language": "fr",
+      "category": "technical",
+      "text": "Quelle est votre stratégie de tests pour une application mobile ?",
+      "intent": "Des tests qui protègent les mises en production, pas seulement un taux de couverture.",
+      "modelAnswer": "Je concentre les tests là où les bugs coûtent le plus cher, comme le paiement et les parcours principaux. Les tests unitaires couvrent les règles métier, les tests de widgets couvrent les états de l'interface, et les tests golden détectent les régressions visuelles. Quelques tests de bout en bout couvrent les parcours clés, et tout tourne dans la CI avant chaque fusion.",
+      "keywords": ["coûtent", "tests unitaires", "widgets", "golden", "bout en bout", "ci"],
+      "tags": ["tests"],
+      "difficulty": 2
+    },
+    {
+      "id": "fr_tech_performances",
+      "language": "fr",
+      "category": "technical",
+      "text": "Comment identifiez-vous et corrigez-vous un problème de performance ?",
+      "intent": "Mesurer d'abord, puis corriger le vrai goulot d'étranglement.",
+      "modelAnswer": "Je commence par mesurer avec Flutter DevTools en mode profile : reconstructions, temps de rendu des images et mémoire. Les corrections habituelles consistent à limiter les reconstructions, utiliser des widgets const et construire les longues listes de façon paresseuse. Les traitements lourds passent dans un isolate pour garder l'interface fluide. Ensuite, je mesure à nouveau pour confirmer le gain.",
+      "keywords": ["mesurer", "devtools", "reconstructions", "const", "isolate", "confirmer"],
+      "tags": ["flutter", "performance"],
+      "difficulty": 3
+    },
+    {
+      "id": "fr_tech_expliquer",
+      "language": "fr",
+      "category": "technical",
+      "text": "Comment expliqueriez-vous un concept technique à une personne non technique ?",
+      "intent": "Savoir communiquer avec le produit, le métier et les clients.",
+      "modelAnswer": "Je pars du problème qui intéresse la personne, puis j'utilise une analogie simple. Par exemple, je décris un cache comme un livre qu'on garde sur son bureau au lieu d'aller à la bibliothèque à chaque fois. J'évite le jargon, j'explique le compromis avec des mots simples et je vérifie qu'elle a compris en lui posant une question.",
+      "keywords": ["problème", "analogie", "par exemple", "jargon", "compromis", "vérifie"],
+      "tags": ["communication"],
+      "difficulty": 1
+    },
+    {
+      "id": "fr_cv_projet_fiere",
+      "language": "fr",
+      "category": "cv",
+      "text": "Présentez-moi un projet dont vous êtes fière.",
+      "intent": "Prouver que vous l'avez vraiment réalisé : contexte, décisions et résultats.",
+      "modelAnswer": "Un projet dont je suis fière est une application utilisée par plusieurs marques à partir d'une seule base de code. Le défi était de gérer des identités visuelles et des fonctionnalités différentes sans dupliquer le code. J'ai conçu des packages partagés et déplacé les différences entre marques dans la configuration. Résultat : chaque correctif profite à toutes les marques en même temps.",
+      "keywords": ["fière", "défi", "conçu", "packages", "configuration", "résultat"],
+      "tags": ["star", "architecture"],
+      "difficulty": 2
+    }
+  ]
+}

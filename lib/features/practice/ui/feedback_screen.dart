@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../practice/logic/question_library_provider.dart';
+import '../../practice/logic/question_bank_provider.dart';
 import '../logic/sessions_provider.dart';
 
 class FeedbackScreen extends ConsumerWidget {
@@ -25,7 +25,10 @@ class FeedbackScreen extends ConsumerWidget {
             return const Center(child: Text('Session not found.'));
           }
 
-          final q = ref.read(questionLibraryProvider).byId(session.questionId);
+          final q = ref.read(questionBankProvider).byId(session.questionId);
+          if (q == null) {
+            return const Center(child: Text('This question is no longer in the library.'));
+          }
           final score = session.score;
 
           return Padding(

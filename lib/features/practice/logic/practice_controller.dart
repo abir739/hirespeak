@@ -7,7 +7,7 @@ import '../../../data/models/session_result.dart';
 import '../../../data/models/question.dart';
 import '../../progress/logic/progress_provider.dart';
 import 'feedback_engine.dart';
-import 'question_library_provider.dart';
+import 'question_bank_provider.dart';
 
 class PracticeState {
   const PracticeState({
@@ -75,7 +75,11 @@ class PracticeController extends StateNotifier<PracticeState> {
   final Ref ref;
   final _feedback = const FeedbackEngine();
 
-  Question get _question => ref.read(questionLibraryProvider).byId(state.questionId);
+  Question get _question {
+    final question = ref.read(questionBankProvider).byId(state.questionId);
+    if (question == null) throw StateError('Unknown question "${state.questionId}"');
+    return question;
+  }
 
   void setTranscript(String transcript) {
     state = state.copyWith(transcript: transcript, error: null);

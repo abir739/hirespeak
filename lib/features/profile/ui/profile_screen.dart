@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
+import '../../../core/widgets/language_selector.dart';
 import '../../progress/logic/progress_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -39,18 +40,11 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     Text('Preferences', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 10),
-                    DropdownButtonFormField<String>(
-                      initialValue: progress.targetRole,
-                      decoration: const InputDecoration(labelText: 'Target role'),
-                      items: const [
-                        DropdownMenuItem(value: 'Frontend', child: Text('Frontend')),
-                        DropdownMenuItem(value: 'Backend', child: Text('Backend')),
-                        DropdownMenuItem(value: 'Mobile', child: Text('Mobile')),
-                        DropdownMenuItem(value: 'Full Stack', child: Text('Full Stack')),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) ref.read(progressProvider.notifier).setTargetRole(v);
-                      },
+                    Text('Languages to practise', style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: 8),
+                    LanguageSelector(
+                      selected: progress.practiceLanguages,
+                      onChanged: (v) => ref.read(progressProvider.notifier).setPracticeLanguages(v),
                     ),
                     const SizedBox(height: 12),
                     Text('Daily reminder time (optional)', style: Theme.of(context).textTheme.titleMedium),

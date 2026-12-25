@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../logic/question_library_provider.dart';
+import '../logic/question_bank_provider.dart';
 
 class PracticeScreen extends ConsumerWidget {
   const PracticeScreen({super.key});
@@ -13,7 +13,7 @@ class PracticeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final library = ref.watch(questionLibraryProvider);
+    final library = ref.watch(questionBankProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Practice')),
       body: Padding(
@@ -32,7 +32,7 @@ class PracticeScreen extends ConsumerWidget {
                   return Card(
                     child: ListTile(
                       title: Text(q.text),
-                      subtitle: Text('${q.type.name} • ${q.roles.join(", ")}'),
+                      subtitle: Text('${q.language.label} • ${q.category.label}'),
                       trailing: const Icon(Icons.mic),
                       onTap: () => openWithQuestion(context, q.id),
                     ),

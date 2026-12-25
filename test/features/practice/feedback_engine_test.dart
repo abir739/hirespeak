@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hirespeak/data/models/practice_language.dart';
 import 'package:hirespeak/data/models/question.dart';
 import 'package:hirespeak/features/practice/logic/feedback_engine.dart';
 
 Question _question(List<String> keywords) => Question(
       id: 'q_test',
       text: 'Test question',
-      type: QuestionType.hr,
-      roles: const ['Mobile'],
+      language: PracticeLanguage.en,
+      category: QuestionCategory.hr,
       modelAnswer: '',
       keywords: keywords,
     );

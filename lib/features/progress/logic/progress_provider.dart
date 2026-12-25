@@ -5,11 +5,12 @@ import 'package:riverpod/legacy.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
 import '../../../core/services/firebase/firestore_instance.dart';
+import '../../../data/models/practice_language.dart';
 import '../../../data/models/session_result.dart';
 import '../../../data/models/user_progress.dart';
 import '../../../data/repositories/firebase_progress_repository.dart';
 import '../../../data/repositories/local_storage_repository.dart';
-import '../../practice/logic/question_library_provider.dart';
+import '../../practice/logic/question_bank_provider.dart';
 
 final localStorageRepositoryProvider = Provider<LocalStorageRepository>((ref) {
   return LocalStorageRepository();
@@ -62,8 +63,9 @@ class ProgressNotifier extends StateNotifier<UserProgress> {
     await ref.read(localStorageRepositoryProvider).saveProgress(state);
   }
 
-  Future<void> setTargetRole(String role) async {
-    state = state.copyWith(targetRole: role);
+  Future<void> setPracticeLanguages(Set<PracticeLanguage> languages) async {
+    if (languages.isEmpty) return;
+    state = state.copyWith(practiceLanguages: languages);
     await _persist();
   }
 
@@ -109,11 +111,10 @@ class ProgressNotifier extends StateNotifier<UserProgress> {
     final xpGain = (10 + (result.score ~/ 10)).clamp(10, 25);
     final xp = state.xp + xpGain;
 
-    final library = ref.read(questionLibraryProvider);
-    final q = library.byId(result.questionId);
+    final q = ref.read(questionBankProvider).byId(result.questionId);
     final weakAreas = Map<String, int>.from(state.weakAreas);
-    if (result.score < 60) {
-      weakAreas.update(q.type.name, (v) => v + 1, ifAbsent: () => 1);
+    if (q != null && result.score < 60) {
+      weakAreas.update(q.category.name, (v) => v + 1, ifAbsent: () => 1);
     }
 
     state = state.copyWith(
