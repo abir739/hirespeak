@@ -74,6 +74,23 @@ enum Pace {
 }
 
 /// Speaking metrics for one answer, computed on the device.
+/// How often filler words came up, per 100 words.
+enum FillerLevel {
+  low('Few fillers: clear delivery'),
+  some('Some fillers: a short silent pause works better than "um"'),
+  many('Many fillers: pause silently instead, it sounds more confident');
+
+  const FillerLevel(this.advice);
+
+  final String advice;
+
+  static FillerLevel of(double per100Words) {
+    if (per100Words <= 2) return low;
+    if (per100Words <= 5) return some;
+    return many;
+  }
+}
+
 class SpeechMetrics {
   const SpeechMetrics({
     required this.language,
@@ -110,6 +127,8 @@ class SpeechMetrics {
 
   /// Fillers per 100 words, comparable between short and long answers.
   double get fillersPer100Words => wordCount == 0 ? 0 : fillerCount * 100 / wordCount;
+
+  FillerLevel get fillerLevel => FillerLevel.of(fillersPer100Words);
 
   AnswerLength get length => AnswerLength.of(duration);
 

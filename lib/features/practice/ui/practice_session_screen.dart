@@ -1,20 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../logic/practice_controller.dart';
+import '../../../core/speech/speech_metrics.dart';
+import '../../../core/speech/speech_providers.dart';
 import '../../../data/models/question.dart';
+import '../logic/practice_controller.dart';
 import '../logic/question_bank_provider.dart';
-
-final speechToTextProvider = Provider<SpeechToText>((ref) {
-  final stt = SpeechToText();
-  ref.onDispose(() => stt.stop());
-  return stt;
-});
+import 'widgets/answer_player.dart';
+import 'widgets/speech_model_card.dart';
 
 class PracticeSessionScreen extends ConsumerStatefulWidget {
   const PracticeSessionScreen({super.key, required this.questionId});
@@ -26,73 +21,23 @@ class PracticeSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
-  late final TextEditingController _controller;
-  bool _available = false;
-  String? _speechError;
-  String _status = 'Ready';
-
-  static const int _sessionDurationSec = 5 * 60;
-  Timer? _countdownTimer;
-  int _remainingSec = _sessionDurationSec;
-  bool _isAutoFinishing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController();
-    _initSpeech();
-  }
-
-  Future<void> _initSpeech() async {
-    final stt = ref.read(speechToTextProvider);
-    try {
-      final ok = await stt.initialize(
-        onError: (error) {
-          if (mounted) {
-            setState(() {
-              _speechError = error.errorMsg;
-              _status = 'Error: ${error.errorMsg}';
-            });
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('STT Error: ${error.errorMsg}')),
-            );
-          }
-        },
-        onStatus: (status) {
-          if (mounted) setState(() => _status = status);
-        },
-      );
-
-      if (mounted) {
-        setState(() => _available = ok);
-        if (!ok) {
-          _speechError = 'Speech-to-text not available on this device';
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Microphone permission denied or not supported'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _available = false;
-          _speechError = e.toString();
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Init failed: $e')),
-        );
-      }
-    }
-  }
+  final _transcript = TextEditingController();
+  bool _saving = false;
 
   @override
   void dispose() {
-    _countdownTimer?.cancel();
-    _controller.dispose();
+    _transcript.dispose();
     super.dispose();
+  }
+
+  Future<void> _finish(PracticeSessionController controller) async {
+    setState(() => _saving = true);
+    try {
+      final id = await controller.finish();
+      if (id != null && mounted) context.pushReplacement('/practice/feedback/$id');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -101,7 +46,7 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
     if (q == null) {
       final stillLoading = ref.watch(userQuestionsProvider).isLoading;
       return Scaffold(
-        appBar: AppBar(title: const Text('Practice session')),
+        appBar: AppBar(title: const Text('Practice')),
         body: Center(
           child: stillLoading
               ? const CircularProgressIndicator()
@@ -109,210 +54,376 @@ class _PracticeSessionScreenState extends ConsumerState<PracticeSessionScreen> {
         ),
       );
     }
-    final ctrl = ref.watch(practiceControllerProvider(widget.questionId));
-    final notifier = ref.read(practiceControllerProvider(widget.questionId).notifier);
 
-    // Live sync of transcript (works while listening too)
-    if (_controller.text != ctrl.transcript) {
-      _controller.text = ctrl.transcript;
-      _controller.selection = TextSelection.fromPosition(
-        TextPosition(offset: _controller.text.length),
-      );
-    }
+    final provider = practiceSessionProvider(widget.questionId);
+    final state = ref.watch(provider);
+    final controller = ref.read(provider.notifier);
 
+    // The transcript field follows the controller when a new transcript
+    // arrives, and the controller follows the field while the user edits.
+    ref.listen(provider.select((s) => s.phase), (previous, phase) {
+      if (phase == PracticePhase.review || phase == PracticePhase.ready) {
+        _transcript.text = ref.read(provider).transcript;
+      }
+    });
+
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Practice session')),
-      body: Padding(
+      appBar: AppBar(title: const Text('Practice')),
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: ListView(
-          children: [
-            Text(
-              '${q.language.label} • ${q.category.label}',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.textMuted),
-            ),
+        children: [
+          Text(
+            '${q.language.label} • ${q.category.label}',
+            style: theme.textTheme.labelLarge?.copyWith(color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 8),
+          Text(q.text, style: theme.textTheme.titleLarge),
+          if (q.intent.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(q.text, style: Theme.of(context).textTheme.titleLarge),
-            if (q.intent.isNotEmpty) ...[
-              const SizedBox(height: 8),
+            Text(
+              'What they are testing: ${q.intent}',
+              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
+            ),
+          ],
+          const SizedBox(height: 12),
+          _ModelAnswerCard(question: q),
+          const SizedBox(height: 20),
+          if (state.notice != null) ...[
+            _Banner(text: state.notice!, icon: Icons.info_outline),
+            const SizedBox(height: 12),
+          ],
+          if (state.error != null) ...[
+            _Banner(text: state.error!, icon: Icons.error_outline, isError: true),
+            const SizedBox(height: 12),
+          ],
+          switch (state.phase) {
+            PracticePhase.ready => _ReadyPanel(question: q, controller: controller),
+            PracticePhase.recording => _RecordingPanel(state: state, controller: controller),
+            PracticePhase.transcribing => _TranscribingPanel(progress: state.progress),
+            PracticePhase.review => _ReviewPanel(
+                state: state,
+                transcript: _transcript,
+                saving: _saving,
+                onChanged: controller.setTranscript,
+                onRetake: controller.retake,
+                onFinish: () => _finish(controller),
+              ),
+          },
+        ],
+      ),
+    );
+  }
+}
+
+class _ReadyPanel extends ConsumerWidget {
+  const _ReadyPanel({required this.question, required this.controller});
+
+  final Question question;
+  final PracticeSessionController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modelReady = ref.watch(speechModelProvider.select((s) => s.isReady));
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!modelReady) ...[
+          const SpeechModelCard(),
+          const SizedBox(height: 12),
+        ],
+        FilledButton.icon(
+          onPressed: modelReady ? controller.start : null,
+          icon: const Icon(Icons.mic),
+          label: const Text('Record your answer'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        ),
+        const SizedBox(height: 8),
+        TextButton(onPressed: controller.typeInstead, child: const Text('Type instead')),
+        const SizedBox(height: 8),
+        Text(
+          [
+            'Aim for 45 seconds to 2 minutes.',
+            if (question.category == QuestionCategory.behavioural)
+              'Use STAR: situation, task, action, result.',
+          ].join(' '),
+          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+class _RecordingPanel extends ConsumerWidget {
+  const _RecordingPanel({required this.state, required this.controller});
+
+  final PracticeSessionState state;
+  final PracticeSessionController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final length = AnswerLength.of(state.elapsed);
+    final color = length == AnswerLength.good ? AppColors.success : AppColors.streakAmber;
+    final hint = switch (length) {
+      AnswerLength.tooShort => 'Keep going',
+      AnswerLength.good => 'Good length',
+      AnswerLength.tooLong => 'Time to wrap up',
+    };
+    final hasLiveText = ref.watch(speechEngineProvider).hasLiveText;
+    final maxMs = PracticeSessionController.maxDuration.inMilliseconds;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.fiber_manual_record, color: theme.colorScheme.error),
+            const SizedBox(width: 6),
+            Text(formatClock(state.elapsed), style: theme.textTheme.displaySmall),
+          ],
+        ),
+        Text(hint, textAlign: TextAlign.center, style: theme.textTheme.titleMedium?.copyWith(color: color)),
+        const SizedBox(height: 12),
+        _TargetBar(elapsedMs: state.elapsed.inMilliseconds, maxMs: maxMs, color: color),
+        const SizedBox(height: 16),
+        _LevelMeter(dbfs: state.level),
+        if (hasLiveText) ...[
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                state.liveText.isEmpty ? 'Listening…' : state.liveText,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: state.liveText.isEmpty ? AppColors.textMuted : null,
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: controller.stop,
+          icon: const Icon(Icons.stop),
+          label: const Text('Stop'),
+          style: FilledButton.styleFrom(
+            backgroundColor: theme.colorScheme.error,
+            minimumSize: const Size.fromHeight(52),
+          ),
+        ),
+        TextButton(onPressed: controller.retake, child: const Text('Cancel')),
+      ],
+    );
+  }
+}
+
+/// Elapsed time on a bar with the 45 s – 2 min target marked.
+class _TargetBar extends StatelessWidget {
+  const _TargetBar({required this.elapsedMs, required this.maxMs, required this.color});
+
+  final int elapsedMs;
+  final int maxMs;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final start = AnswerLength.minGood.inMilliseconds / maxMs;
+    final end = AnswerLength.maxGood.inMilliseconds / maxMs;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        return Stack(
+          children: [
+            Container(
+              height: 12,
+              decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(6)),
+            ),
+            Positioned(
+              left: w * start,
+              width: w * (end - start),
+              child: Container(
+                height: 12,
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            ),
+            Container(
+              height: 12,
+              width: w * (elapsedMs / maxMs).clamp(0.0, 1.0),
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LevelMeter extends StatelessWidget {
+  const _LevelMeter({required this.dbfs});
+
+  final double? dbfs;
+
+  @override
+  Widget build(BuildContext context) {
+    // -60 dBFS or quieter shows empty, 0 dBFS full.
+    final value = dbfs == null ? 0.0 : ((dbfs! + 60) / 60).clamp(0.0, 1.0);
+    return Row(
+      children: [
+        const Icon(Icons.mic, size: 20),
+        const SizedBox(width: 8),
+        Expanded(
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TranscribingPanel extends StatelessWidget {
+  const _TranscribingPanel({required this.progress});
+
+  final int? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            LinearProgressIndicator(value: progress == null ? null : progress! / 100),
+            const SizedBox(height: 12),
+            Text(
+              progress == null ? 'Finishing the transcript…' : 'Transcribing on your phone… $progress%',
+              style: theme.textTheme.titleMedium,
+            ),
+            if (progress != null) ...[
+              const SizedBox(height: 6),
               Text(
-                'What they are testing: ${q.intent}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
+                'This can take about as long as your answer. Keep the app open.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
               ),
             ],
-            const SizedBox(height: 12),
-            _ModelAnswerCard(question: q),
-
-            const SizedBox(height: 20),
-            Text('Your answer', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-
-            TextField(
-              controller: _controller,
-              minLines: 5,
-              maxLines: 10,
-              decoration: InputDecoration(
-                hintText: 'Tap mic and speak, or type here…',
-                border: const OutlineInputBorder(),
-                helperText: _speechError ?? _status,
-              ),
-              onChanged: notifier.setTranscript,
-            ),
-
-            const SizedBox(height: 12),
-
-            // Record / Stop button
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _available
-                        ? () => _toggleListening(notifier)
-                        : null,
-                    icon: Icon(
-                      ctrl.isListening ? Icons.stop : Icons.mic,
-                      color: Colors.white,
-                    ),
-                    label: Text(
-                      ctrl.isListening ? 'Stop recording' : 'Record',
-                      style: const TextStyle(fontSize: 16),
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: ctrl.isListening ? Colors.red : AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                // Finish button
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: (!ctrl.isListening && ctrl.transcript.trim().isNotEmpty)
-                        ? () {
-                            _cancelCountdown();
-                            _finish(context, notifier);
-                          }
-                        : null,
-                    icon: const Icon(Icons.check),
-                    label: const Text('Finish'),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            if (ctrl.isListening)
-              Text(
-                'Time left: ${_formatRemaining(_remainingSec)}',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: AppColors.primary),
-                textAlign: TextAlign.center,
-              )
-            else
-              Text(
-                'Aim for 60–90 seconds. Structure: situation → task → action → result.',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textMuted),
-                textAlign: TextAlign.center,
-              ),
           ],
         ),
       ),
     );
   }
+}
 
-  Future<void> _toggleListening(PracticeController notifier) async {
-    final stt = ref.read(speechToTextProvider);
-    final state = ref.read(practiceControllerProvider(widget.questionId));
+class _ReviewPanel extends StatelessWidget {
+  const _ReviewPanel({
+    required this.state,
+    required this.transcript,
+    required this.saving,
+    required this.onChanged,
+    required this.onRetake,
+    required this.onFinish,
+  });
 
-    if (state.isListening) {
-      _cancelCountdown();
-      await stt.stop();
-      notifier.setListening(false);
-      return;
-    }
+  final PracticeSessionState state;
+  final TextEditingController transcript;
+  final bool saving;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onRetake;
+  final VoidCallback onFinish;
 
-    // Start recording
-    notifier.setListening(true);
-    _startCountdown(notifier);
-
-    final language = ref.read(questionBankProvider).byId(widget.questionId)?.language;
-
-    try {
-      await stt.listen(
-        localeId: language?.speechLocaleId,
-        listenOptions: SpeechListenOptions(
-          listenMode: ListenMode.dictation,
-          partialResults: true,
-          cancelOnError: true,
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final recorded = state.recorded;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (recorded?.audioPath != null) ...[
+          Text('Your recording (${formatClock(recorded!.duration)})', style: theme.textTheme.titleMedium),
+          AnswerPlayer(path: recorded.audioPath!),
+          const SizedBox(height: 12),
+        ],
+        Text('Your answer', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        TextField(
+          controller: transcript,
+          minLines: 5,
+          maxLines: 12,
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            hintText: 'Type your answer…',
+            helperText: recorded == null ? null : 'Fix any misheard words: your feedback uses this text.',
+            helperMaxLines: 2,
+          ),
         ),
-        onResult: (result) {
-          notifier.setTranscript(result.recognizedWords);
-        },
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to start listening: $e')),
-        );
-      }
-      notifier.setListening(false);
-      _cancelCountdown();
-    }
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: saving ? null : onRetake,
+                icon: const Icon(Icons.replay),
+                label: Text(recorded == null ? 'Back' : 'Retake'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ValueListenableBuilder(
+                valueListenable: transcript,
+                builder: (context, value, _) => FilledButton.icon(
+                  onPressed: saving || value.text.trim().isEmpty ? null : onFinish,
+                  icon: const Icon(Icons.check),
+                  label: const Text('Get feedback'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
+}
 
-  void _startCountdown(PracticeController notifier) {
-    _countdownTimer?.cancel();
-    _isAutoFinishing = false;
-    setState(() => _remainingSec = _sessionDurationSec);
+class _Banner extends StatelessWidget {
+  const _Banner({required this.text, required this.icon, this.isError = false});
 
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      setState(() => _remainingSec--);
+  final String text;
+  final IconData icon;
+  final bool isError;
 
-      if (_remainingSec <= 0) {
-        timer.cancel();
-        await _autoFinish(notifier);
-      }
-    });
-  }
-
-  void _cancelCountdown() {
-    _countdownTimer?.cancel();
-    _countdownTimer = null;
-    if (mounted) setState(() => _remainingSec = _sessionDurationSec);
-  }
-
-  Future<void> _autoFinish(PracticeController notifier) async {
-    if (_isAutoFinishing) return;
-    _isAutoFinishing = true;
-
-    final stt = ref.read(speechToTextProvider);
-    try {
-      await stt.stop();
-    } catch (_) {}
-
-    notifier.setListening(false);
-    if (mounted) _finish(context, notifier);
-  }
-
-  String _formatRemaining(int seconds) {
-    final s = seconds.clamp(0, _sessionDurationSec);
-    final mm = s ~/ 60;
-    final ss = s % 60;
-    return '${mm.toString().padLeft(2, '0')}:${ss.toString().padLeft(2, '0')}';
-  }
-
-  void _finish(BuildContext context, PracticeController notifier) {
-    final result = notifier.buildResultAndPersist();
-    context.push('/practice/feedback/${result.sessionId}');
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isError ? scheme.errorContainer : scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: isError ? scheme.onErrorContainer : scheme.onSecondaryContainer),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: isError ? scheme.onErrorContainer : scheme.onSecondaryContainer),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

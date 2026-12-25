@@ -63,6 +63,14 @@ void main() {
     });
   });
 
+  test('filler level uses fillers per 100 words', () {
+    expect(FillerLevel.of(0), FillerLevel.low);
+    expect(FillerLevel.of(2), FillerLevel.low);
+    expect(FillerLevel.of(2.1), FillerLevel.some);
+    expect(FillerLevel.of(5), FillerLevel.some);
+    expect(FillerLevel.of(5.1), FillerLevel.many);
+  });
+
   group('pace', () {
     test('words per minute use speaking time', () {
       final m = SpeechMetrics.analyze(

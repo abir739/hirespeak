@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../data/data_providers.dart';
 import '../logic/progress_provider.dart';
 
 class ProgressScreen extends ConsumerWidget {
@@ -9,6 +11,7 @@ class ProgressScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(progressProvider);
+    final sessionCount = ref.watch(sessionsProvider).value?.length ?? 0;
     final weak = progress.weakAreas.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
@@ -31,6 +34,16 @@ class ProgressScreen extends ConsumerWidget {
                     Text('Completed: ${progress.completedQuestionIds.length} questions'),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.history),
+                title: const Text('Practice history'),
+                subtitle: Text(sessionCount == 1 ? '1 answer' : '$sessionCount answers'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/progress/history'),
               ),
             ),
             const SizedBox(height: 16),

@@ -13,6 +13,7 @@ import '../../features/practice/ui/feedback_screen.dart';
 import '../../features/practice/ui/practice_screen.dart';
 import '../../features/practice/ui/practice_session_screen.dart';
 import '../../features/profile/ui/profile_screen.dart';
+import '../../features/progress/ui/history_screen.dart';
 import '../../features/progress/ui/progress_screen.dart';
 import '../../features/shell/ui/app_shell.dart';
 
@@ -94,6 +95,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/progress',
             pageBuilder: (context, state) => const NoTransitionPage(child: ProgressScreen()),
+          ),
+          GoRoute(
+            path: '/progress/history',
+            builder: (context, state) => const HistoryScreen(),
           ),
           GoRoute(
             path: '/profile',
