@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../data/models/practice_language.dart';
-import '../../progress/logic/progress_provider.dart';
-import '../logic/onboarding_provider.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/models/user_settings.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -28,9 +27,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(progressProvider);
-    final selectedLanguages = _selectedLanguages ?? progress.practiceLanguages;
-    final selectedReminderMinutes = _selectedReminderMinutes ?? progress.reminderTimeMinutes;
+    final settings = ref.watch(settingsProvider).value ?? UserSettings.initial;
+    final selectedLanguages = _selectedLanguages ?? settings.practiceLanguages;
+    final selectedReminderMinutes = _selectedReminderMinutes ?? settings.reminderTimeMinutes;
 
     String formatReminder(int minutes) {
       final h = minutes ~/ 60;
@@ -103,16 +102,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await ref.read(progressProvider.notifier).setPracticeLanguages(selectedLanguages);
-                      if (selectedReminderMinutes != null) {
-                        await ref
-                            .read(progressProvider.notifier)
-                            .setReminderTimeMinutes(selectedReminderMinutes);
-                      }
-                      await prefs.setBool(onboardingCompletedKey, true);
-                      // Ensure router redirect sees the updated flag immediately.
-                      ref.invalidate(onboardingCompletedProvider);
+                      await ref.read(settingsActionsProvider).update(
+                            (s) => s.copyWith(
+                              practiceLanguages: selectedLanguages,
+                              reminderTimeMinutes: () => selectedReminderMinutes,
+                              onboardingCompleted: true,
+                            ),
+                          );
                       if (!context.mounted) return;
                       context.go('/home');
                     },

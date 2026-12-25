@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
@@ -97,9 +98,9 @@ class HomeScreen extends ConsumerWidget {
                     Text('Today', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(
-                      progress.lastActiveDateIso == null
+                      progress.lastPracticeAt == null
                           ? 'No practice yet.'
-                          : 'Last practice: ${progress.lastActiveDateIso}',
+                          : 'Last practice: ${DateFormat.yMMMd().add_Hm().format(progress.lastPracticeAt!)}',
                     ),
                     const SizedBox(height: 8),
                     Text('Completed questions: ${progress.completedQuestionIds.length}'),

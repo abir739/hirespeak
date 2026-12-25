@@ -4,14 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
 import '../../../core/widgets/language_selector.dart';
-import '../../progress/logic/progress_provider.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/models/user_settings.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final progress = ref.watch(progressProvider);
+    final settings = ref.watch(settingsProvider).value ?? UserSettings.initial;
+    final actions = ref.read(settingsActionsProvider);
     final firebaseReady = ref.watch(firebaseReadyProvider);
     final authUser = ref.watch(authUserStreamProvider).maybeWhen(
           data: (u) => u,
@@ -43,15 +45,15 @@ class ProfileScreen extends ConsumerWidget {
                     Text('Languages to practise', style: Theme.of(context).textTheme.bodyMedium),
                     const SizedBox(height: 8),
                     LanguageSelector(
-                      selected: progress.practiceLanguages,
-                      onChanged: (v) => ref.read(progressProvider.notifier).setPracticeLanguages(v),
+                      selected: settings.practiceLanguages,
+                      onChanged: (v) => actions.update((s) => s.copyWith(practiceLanguages: v)),
                     ),
                     const SizedBox(height: 12),
                     Text('Daily reminder time (optional)', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 10),
                     FilledButton.tonalIcon(
                       onPressed: () async {
-                        final minutes = progress.reminderTimeMinutes;
+                        final minutes = settings.reminderTimeMinutes;
                         final initial = minutes == null
                             ? const TimeOfDay(hour: 18, minute: 0)
                             : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
@@ -63,30 +65,30 @@ class ProfileScreen extends ConsumerWidget {
                         if (picked == null) return;
 
                         final newMinutes = picked.hour * 60 + picked.minute;
-                        await ref
-                            .read(progressProvider.notifier)
-                            .setReminderTimeMinutes(newMinutes);
+                        await actions.update((s) => s.copyWith(reminderTimeMinutes: () => newMinutes));
                       },
                       icon: const Icon(Icons.alarm),
                       label: Text(
-                        progress.reminderTimeMinutes == null
+                        settings.reminderTimeMinutes == null
                             ? 'Set time'
-                            : 'Set: ${formatReminder(progress.reminderTimeMinutes!)}',
+                            : 'Set: ${formatReminder(settings.reminderTimeMinutes!)}',
                       ),
                     ),
                     const SizedBox(height: 8),
-                    if (progress.reminderTimeMinutes != null)
+                    if (settings.reminderTimeMinutes != null)
                       TextButton.icon(
-                        onPressed: () => ref.read(progressProvider.notifier).setReminderTimeMinutes(null),
+                        onPressed: () => actions.update((s) => s.copyWith(reminderTimeMinutes: () => null)),
                         icon: const Icon(Icons.clear),
                         label: const Text('Clear'),
                       ),
                     const SizedBox(height: 6),
                     FilledButton.tonalIcon(
-                      onPressed: () => ref.read(progressProvider.notifier).resetAll(),
-                      icon: const Icon(Icons.restart_alt),
-                      label: const Text('Reset local progress'),
+                      onPressed: () => _confirmDeleteHistory(context, ref),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Delete practice history'),
                     ),
+                    const SizedBox(height: 12),
+                    const _SyncStatusTile(),
                     if (firebaseReady && authUser != null) ...[
                       const SizedBox(height: 12),
                       FilledButton.icon(
@@ -104,5 +106,56 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _confirmDeleteHistory(BuildContext context, WidgetRef ref) async {
+    final signedIn = ref.read(currentUidProvider) != null;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete practice history?'),
+        content: Text(
+          signedIn
+              ? 'All your sessions will be deleted on every device and in the cloud. This cannot be undone.'
+              : 'All sessions on this device will be deleted. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed == true) await ref.read(sessionActionsProvider).deleteAll();
+  }
 }
 
+/// Where the data lives and whether the last sync worked.
+class _SyncStatusTile extends ConsumerWidget {
+  const _SyncStatusTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sync = ref.watch(syncControllerProvider);
+    final (icon, text) = switch (sync.status) {
+      SyncStatus.offline => (Icons.phone_android, 'Saved on this device only. Sign in to sync.'),
+      SyncStatus.syncing => (Icons.sync, 'Syncing…'),
+      SyncStatus.idle => (
+          Icons.cloud_done_outlined,
+          sync.lastSyncedAt == null ? 'Synced' : 'Synced at ${TimeOfDay.fromDateTime(sync.lastSyncedAt!).format(context)}',
+        ),
+      SyncStatus.error => (Icons.cloud_off, 'Last sync failed. Your data is safe on this device.'),
+    };
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(text),
+      trailing: sync.status == SyncStatus.offline
+          ? null
+          : IconButton(
+              tooltip: 'Sync now',
+              icon: const Icon(Icons.refresh),
+              onPressed: () => ref.read(syncControllerProvider.notifier).sync(),
+            ),
+    );
+  }
+}

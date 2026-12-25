@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/models/session_result.dart';
 import 'daily_question_provider.dart';
-import 'sessions_provider.dart';
+import '../../../data/data_providers.dart';
 
 /// Returns the latest session for *today's* daily question (if completed).
 final todayDailySessionProvider = FutureProvider<SessionResult?>((ref) async {

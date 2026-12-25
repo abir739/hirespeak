@@ -5,7 +5,7 @@ import 'package:riverpod/legacy.dart';
 
 import '../../../data/models/session_result.dart';
 import '../../../data/models/question.dart';
-import '../../progress/logic/progress_provider.dart';
+import '../../../data/data_providers.dart';
 import 'feedback_engine.dart';
 import 'question_bank_provider.dart';
 
@@ -117,7 +117,7 @@ class PracticeController extends StateNotifier<PracticeState> {
       error: null,
     );
 
-    ref.read(progressProvider.notifier).recordSession(session);
+    ref.read(sessionActionsProvider).record(session);
     return session;
   }
 

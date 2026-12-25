@@ -1,0 +1,1337 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $SessionsTable extends Sessions
+    with TableInfo<$SessionsTable, SessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionIdMeta = const VerificationMeta(
+    'questionId',
+  );
+  @override
+  late final GeneratedColumn<String> questionId = GeneratedColumn<String>(
+    'question_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _transcriptMeta = const VerificationMeta(
+    'transcript',
+  );
+  @override
+  late final GeneratedColumn<String> transcript = GeneratedColumn<String>(
+    'transcript',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  coveredKeywords = GeneratedColumn<String>(
+    'covered_keywords',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<List<String>>($SessionsTable.$convertercoveredKeywords);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+  missingKeywords = GeneratedColumn<String>(
+    'missing_keywords',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<List<String>>($SessionsTable.$convertermissingKeywords);
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timestampMsMeta = const VerificationMeta(
+    'timestampMs',
+  );
+  @override
+  late final GeneratedColumn<int> timestampMs = GeneratedColumn<int>(
+    'timestamp_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationSecMeta = const VerificationMeta(
+    'durationSec',
+  );
+  @override
+  late final GeneratedColumn<int> durationSec = GeneratedColumn<int>(
+    'duration_sec',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedAtMsMeta = const VerificationMeta(
+    'syncedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAtMs = GeneratedColumn<int>(
+    'synced_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    questionId,
+    transcript,
+    coveredKeywords,
+    missingKeywords,
+    score,
+    timestampMs,
+    durationSec,
+    syncedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SessionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('question_id')) {
+      context.handle(
+        _questionIdMeta,
+        questionId.isAcceptableOrUnknown(data['question_id']!, _questionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questionIdMeta);
+    }
+    if (data.containsKey('transcript')) {
+      context.handle(
+        _transcriptMeta,
+        transcript.isAcceptableOrUnknown(data['transcript']!, _transcriptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_transcriptMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    if (data.containsKey('timestamp_ms')) {
+      context.handle(
+        _timestampMsMeta,
+        timestampMs.isAcceptableOrUnknown(
+          data['timestamp_ms']!,
+          _timestampMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMsMeta);
+    }
+    if (data.containsKey('duration_sec')) {
+      context.handle(
+        _durationSecMeta,
+        durationSec.isAcceptableOrUnknown(
+          data['duration_sec']!,
+          _durationSecMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationSecMeta);
+    }
+    if (data.containsKey('synced_at_ms')) {
+      context.handle(
+        _syncedAtMsMeta,
+        syncedAtMs.isAcceptableOrUnknown(
+          data['synced_at_ms']!,
+          _syncedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SessionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      questionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_id'],
+      )!,
+      transcript: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transcript'],
+      )!,
+      coveredKeywords: $SessionsTable.$convertercoveredKeywords.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}covered_keywords'],
+        )!,
+      ),
+      missingKeywords: $SessionsTable.$convertermissingKeywords.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}missing_keywords'],
+        )!,
+      ),
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      timestampMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}timestamp_ms'],
+      )!,
+      durationSec: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_sec'],
+      )!,
+      syncedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  $SessionsTable createAlias(String alias) {
+    return $SessionsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $convertercoveredKeywords =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $convertermissingKeywords =
+      const StringListConverter();
+}
+
+class SessionRow extends DataClass implements Insertable<SessionRow> {
+  final String id;
+  final String questionId;
+  final String transcript;
+  final List<String> coveredKeywords;
+  final List<String> missingKeywords;
+  final int score;
+  final int timestampMs;
+  final int durationSec;
+
+  /// When the session was last confirmed in the cloud; null until then.
+  final int? syncedAtMs;
+  const SessionRow({
+    required this.id,
+    required this.questionId,
+    required this.transcript,
+    required this.coveredKeywords,
+    required this.missingKeywords,
+    required this.score,
+    required this.timestampMs,
+    required this.durationSec,
+    this.syncedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['question_id'] = Variable<String>(questionId);
+    map['transcript'] = Variable<String>(transcript);
+    {
+      map['covered_keywords'] = Variable<String>(
+        $SessionsTable.$convertercoveredKeywords.toSql(coveredKeywords),
+      );
+    }
+    {
+      map['missing_keywords'] = Variable<String>(
+        $SessionsTable.$convertermissingKeywords.toSql(missingKeywords),
+      );
+    }
+    map['score'] = Variable<int>(score);
+    map['timestamp_ms'] = Variable<int>(timestampMs);
+    map['duration_sec'] = Variable<int>(durationSec);
+    if (!nullToAbsent || syncedAtMs != null) {
+      map['synced_at_ms'] = Variable<int>(syncedAtMs);
+    }
+    return map;
+  }
+
+  SessionsCompanion toCompanion(bool nullToAbsent) {
+    return SessionsCompanion(
+      id: Value(id),
+      questionId: Value(questionId),
+      transcript: Value(transcript),
+      coveredKeywords: Value(coveredKeywords),
+      missingKeywords: Value(missingKeywords),
+      score: Value(score),
+      timestampMs: Value(timestampMs),
+      durationSec: Value(durationSec),
+      syncedAtMs: syncedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAtMs),
+    );
+  }
+
+  factory SessionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SessionRow(
+      id: serializer.fromJson<String>(json['id']),
+      questionId: serializer.fromJson<String>(json['questionId']),
+      transcript: serializer.fromJson<String>(json['transcript']),
+      coveredKeywords: serializer.fromJson<List<String>>(
+        json['coveredKeywords'],
+      ),
+      missingKeywords: serializer.fromJson<List<String>>(
+        json['missingKeywords'],
+      ),
+      score: serializer.fromJson<int>(json['score']),
+      timestampMs: serializer.fromJson<int>(json['timestampMs']),
+      durationSec: serializer.fromJson<int>(json['durationSec']),
+      syncedAtMs: serializer.fromJson<int?>(json['syncedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'questionId': serializer.toJson<String>(questionId),
+      'transcript': serializer.toJson<String>(transcript),
+      'coveredKeywords': serializer.toJson<List<String>>(coveredKeywords),
+      'missingKeywords': serializer.toJson<List<String>>(missingKeywords),
+      'score': serializer.toJson<int>(score),
+      'timestampMs': serializer.toJson<int>(timestampMs),
+      'durationSec': serializer.toJson<int>(durationSec),
+      'syncedAtMs': serializer.toJson<int?>(syncedAtMs),
+    };
+  }
+
+  SessionRow copyWith({
+    String? id,
+    String? questionId,
+    String? transcript,
+    List<String>? coveredKeywords,
+    List<String>? missingKeywords,
+    int? score,
+    int? timestampMs,
+    int? durationSec,
+    Value<int?> syncedAtMs = const Value.absent(),
+  }) => SessionRow(
+    id: id ?? this.id,
+    questionId: questionId ?? this.questionId,
+    transcript: transcript ?? this.transcript,
+    coveredKeywords: coveredKeywords ?? this.coveredKeywords,
+    missingKeywords: missingKeywords ?? this.missingKeywords,
+    score: score ?? this.score,
+    timestampMs: timestampMs ?? this.timestampMs,
+    durationSec: durationSec ?? this.durationSec,
+    syncedAtMs: syncedAtMs.present ? syncedAtMs.value : this.syncedAtMs,
+  );
+  SessionRow copyWithCompanion(SessionsCompanion data) {
+    return SessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      questionId: data.questionId.present
+          ? data.questionId.value
+          : this.questionId,
+      transcript: data.transcript.present
+          ? data.transcript.value
+          : this.transcript,
+      coveredKeywords: data.coveredKeywords.present
+          ? data.coveredKeywords.value
+          : this.coveredKeywords,
+      missingKeywords: data.missingKeywords.present
+          ? data.missingKeywords.value
+          : this.missingKeywords,
+      score: data.score.present ? data.score.value : this.score,
+      timestampMs: data.timestampMs.present
+          ? data.timestampMs.value
+          : this.timestampMs,
+      durationSec: data.durationSec.present
+          ? data.durationSec.value
+          : this.durationSec,
+      syncedAtMs: data.syncedAtMs.present
+          ? data.syncedAtMs.value
+          : this.syncedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionRow(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('transcript: $transcript, ')
+          ..write('coveredKeywords: $coveredKeywords, ')
+          ..write('missingKeywords: $missingKeywords, ')
+          ..write('score: $score, ')
+          ..write('timestampMs: $timestampMs, ')
+          ..write('durationSec: $durationSec, ')
+          ..write('syncedAtMs: $syncedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    questionId,
+    transcript,
+    coveredKeywords,
+    missingKeywords,
+    score,
+    timestampMs,
+    durationSec,
+    syncedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionRow &&
+          other.id == this.id &&
+          other.questionId == this.questionId &&
+          other.transcript == this.transcript &&
+          other.coveredKeywords == this.coveredKeywords &&
+          other.missingKeywords == this.missingKeywords &&
+          other.score == this.score &&
+          other.timestampMs == this.timestampMs &&
+          other.durationSec == this.durationSec &&
+          other.syncedAtMs == this.syncedAtMs);
+}
+
+class SessionsCompanion extends UpdateCompanion<SessionRow> {
+  final Value<String> id;
+  final Value<String> questionId;
+  final Value<String> transcript;
+  final Value<List<String>> coveredKeywords;
+  final Value<List<String>> missingKeywords;
+  final Value<int> score;
+  final Value<int> timestampMs;
+  final Value<int> durationSec;
+  final Value<int?> syncedAtMs;
+  final Value<int> rowid;
+  const SessionsCompanion({
+    this.id = const Value.absent(),
+    this.questionId = const Value.absent(),
+    this.transcript = const Value.absent(),
+    this.coveredKeywords = const Value.absent(),
+    this.missingKeywords = const Value.absent(),
+    this.score = const Value.absent(),
+    this.timestampMs = const Value.absent(),
+    this.durationSec = const Value.absent(),
+    this.syncedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SessionsCompanion.insert({
+    required String id,
+    required String questionId,
+    required String transcript,
+    required List<String> coveredKeywords,
+    required List<String> missingKeywords,
+    required int score,
+    required int timestampMs,
+    required int durationSec,
+    this.syncedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       questionId = Value(questionId),
+       transcript = Value(transcript),
+       coveredKeywords = Value(coveredKeywords),
+       missingKeywords = Value(missingKeywords),
+       score = Value(score),
+       timestampMs = Value(timestampMs),
+       durationSec = Value(durationSec);
+  static Insertable<SessionRow> custom({
+    Expression<String>? id,
+    Expression<String>? questionId,
+    Expression<String>? transcript,
+    Expression<String>? coveredKeywords,
+    Expression<String>? missingKeywords,
+    Expression<int>? score,
+    Expression<int>? timestampMs,
+    Expression<int>? durationSec,
+    Expression<int>? syncedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (questionId != null) 'question_id': questionId,
+      if (transcript != null) 'transcript': transcript,
+      if (coveredKeywords != null) 'covered_keywords': coveredKeywords,
+      if (missingKeywords != null) 'missing_keywords': missingKeywords,
+      if (score != null) 'score': score,
+      if (timestampMs != null) 'timestamp_ms': timestampMs,
+      if (durationSec != null) 'duration_sec': durationSec,
+      if (syncedAtMs != null) 'synced_at_ms': syncedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? questionId,
+    Value<String>? transcript,
+    Value<List<String>>? coveredKeywords,
+    Value<List<String>>? missingKeywords,
+    Value<int>? score,
+    Value<int>? timestampMs,
+    Value<int>? durationSec,
+    Value<int?>? syncedAtMs,
+    Value<int>? rowid,
+  }) {
+    return SessionsCompanion(
+      id: id ?? this.id,
+      questionId: questionId ?? this.questionId,
+      transcript: transcript ?? this.transcript,
+      coveredKeywords: coveredKeywords ?? this.coveredKeywords,
+      missingKeywords: missingKeywords ?? this.missingKeywords,
+      score: score ?? this.score,
+      timestampMs: timestampMs ?? this.timestampMs,
+      durationSec: durationSec ?? this.durationSec,
+      syncedAtMs: syncedAtMs ?? this.syncedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (questionId.present) {
+      map['question_id'] = Variable<String>(questionId.value);
+    }
+    if (transcript.present) {
+      map['transcript'] = Variable<String>(transcript.value);
+    }
+    if (coveredKeywords.present) {
+      map['covered_keywords'] = Variable<String>(
+        $SessionsTable.$convertercoveredKeywords.toSql(coveredKeywords.value),
+      );
+    }
+    if (missingKeywords.present) {
+      map['missing_keywords'] = Variable<String>(
+        $SessionsTable.$convertermissingKeywords.toSql(missingKeywords.value),
+      );
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (timestampMs.present) {
+      map['timestamp_ms'] = Variable<int>(timestampMs.value);
+    }
+    if (durationSec.present) {
+      map['duration_sec'] = Variable<int>(durationSec.value);
+    }
+    if (syncedAtMs.present) {
+      map['synced_at_ms'] = Variable<int>(syncedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('questionId: $questionId, ')
+          ..write('transcript: $transcript, ')
+          ..write('coveredKeywords: $coveredKeywords, ')
+          ..write('missingKeywords: $missingKeywords, ')
+          ..write('score: $score, ')
+          ..write('timestampMs: $timestampMs, ')
+          ..write('durationSec: $durationSec, ')
+          ..write('syncedAtMs: $syncedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KeyValuesTable extends KeyValues
+    with TableInfo<$KeyValuesTable, KeyValueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KeyValuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value, updatedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'key_values';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KeyValueRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  KeyValueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KeyValueRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $KeyValuesTable createAlias(String alias) {
+    return $KeyValuesTable(attachedDatabase, alias);
+  }
+}
+
+class KeyValueRow extends DataClass implements Insertable<KeyValueRow> {
+  final String key;
+  final String value;
+  final int updatedAtMs;
+  const KeyValueRow({
+    required this.key,
+    required this.value,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  KeyValuesCompanion toCompanion(bool nullToAbsent) {
+    return KeyValuesCompanion(
+      key: Value(key),
+      value: Value(value),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory KeyValueRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KeyValueRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  KeyValueRow copyWith({String? key, String? value, int? updatedAtMs}) =>
+      KeyValueRow(
+        key: key ?? this.key,
+        value: value ?? this.value,
+        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      );
+  KeyValueRow copyWithCompanion(KeyValuesCompanion data) {
+    return KeyValueRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeyValueRow(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KeyValueRow &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class KeyValuesCompanion extends UpdateCompanion<KeyValueRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const KeyValuesCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KeyValuesCompanion.insert({
+    required String key,
+    required String value,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<KeyValueRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KeyValuesCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return KeyValuesCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeyValuesCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $SessionsTable sessions = $SessionsTable(this);
+  late final $KeyValuesTable keyValues = $KeyValuesTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [sessions, keyValues];
+}
+
+typedef $$SessionsTableCreateCompanionBuilder =
+    SessionsCompanion Function({
+      required String id,
+      required String questionId,
+      required String transcript,
+      required List<String> coveredKeywords,
+      required List<String> missingKeywords,
+      required int score,
+      required int timestampMs,
+      required int durationSec,
+      Value<int?> syncedAtMs,
+      Value<int> rowid,
+    });
+typedef $$SessionsTableUpdateCompanionBuilder =
+    SessionsCompanion Function({
+      Value<String> id,
+      Value<String> questionId,
+      Value<String> transcript,
+      Value<List<String>> coveredKeywords,
+      Value<List<String>> missingKeywords,
+      Value<int> score,
+      Value<int> timestampMs,
+      Value<int> durationSec,
+      Value<int?> syncedAtMs,
+      Value<int> rowid,
+    });
+
+class $$SessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SessionsTable> {
+  $$SessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get transcript => $composableBuilder(
+    column: $table.transcript,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get coveredKeywords => $composableBuilder(
+    column: $table.coveredKeywords,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get missingKeywords => $composableBuilder(
+    column: $table.missingKeywords,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timestampMs => $composableBuilder(
+    column: $table.timestampMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSec => $composableBuilder(
+    column: $table.durationSec,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAtMs => $composableBuilder(
+    column: $table.syncedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SessionsTable> {
+  $$SessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transcript => $composableBuilder(
+    column: $table.transcript,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coveredKeywords => $composableBuilder(
+    column: $table.coveredKeywords,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get missingKeywords => $composableBuilder(
+    column: $table.missingKeywords,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timestampMs => $composableBuilder(
+    column: $table.timestampMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSec => $composableBuilder(
+    column: $table.durationSec,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedAtMs => $composableBuilder(
+    column: $table.syncedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SessionsTable> {
+  $$SessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get questionId => $composableBuilder(
+    column: $table.questionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get transcript => $composableBuilder(
+    column: $table.transcript,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get coveredKeywords =>
+      $composableBuilder(
+        column: $table.coveredKeywords,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get missingKeywords =>
+      $composableBuilder(
+        column: $table.missingKeywords,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get timestampMs => $composableBuilder(
+    column: $table.timestampMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationSec => $composableBuilder(
+    column: $table.durationSec,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get syncedAtMs => $composableBuilder(
+    column: $table.syncedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$SessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SessionsTable,
+          SessionRow,
+          $$SessionsTableFilterComposer,
+          $$SessionsTableOrderingComposer,
+          $$SessionsTableAnnotationComposer,
+          $$SessionsTableCreateCompanionBuilder,
+          $$SessionsTableUpdateCompanionBuilder,
+          (
+            SessionRow,
+            BaseReferences<_$AppDatabase, $SessionsTable, SessionRow>,
+          ),
+          SessionRow,
+          PrefetchHooks Function()
+        > {
+  $$SessionsTableTableManager(_$AppDatabase db, $SessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> questionId = const Value.absent(),
+                Value<String> transcript = const Value.absent(),
+                Value<List<String>> coveredKeywords = const Value.absent(),
+                Value<List<String>> missingKeywords = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> timestampMs = const Value.absent(),
+                Value<int> durationSec = const Value.absent(),
+                Value<int?> syncedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionsCompanion(
+                id: id,
+                questionId: questionId,
+                transcript: transcript,
+                coveredKeywords: coveredKeywords,
+                missingKeywords: missingKeywords,
+                score: score,
+                timestampMs: timestampMs,
+                durationSec: durationSec,
+                syncedAtMs: syncedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String questionId,
+                required String transcript,
+                required List<String> coveredKeywords,
+                required List<String> missingKeywords,
+                required int score,
+                required int timestampMs,
+                required int durationSec,
+                Value<int?> syncedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionsCompanion.insert(
+                id: id,
+                questionId: questionId,
+                transcript: transcript,
+                coveredKeywords: coveredKeywords,
+                missingKeywords: missingKeywords,
+                score: score,
+                timestampMs: timestampMs,
+                durationSec: durationSec,
+                syncedAtMs: syncedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SessionsTable,
+      SessionRow,
+      $$SessionsTableFilterComposer,
+      $$SessionsTableOrderingComposer,
+      $$SessionsTableAnnotationComposer,
+      $$SessionsTableCreateCompanionBuilder,
+      $$SessionsTableUpdateCompanionBuilder,
+      (SessionRow, BaseReferences<_$AppDatabase, $SessionsTable, SessionRow>),
+      SessionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$KeyValuesTableCreateCompanionBuilder =
+    KeyValuesCompanion Function({
+      required String key,
+      required String value,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$KeyValuesTableUpdateCompanionBuilder =
+    KeyValuesCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$KeyValuesTableFilterComposer
+    extends Composer<_$AppDatabase, $KeyValuesTable> {
+  $$KeyValuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KeyValuesTableOrderingComposer
+    extends Composer<_$AppDatabase, $KeyValuesTable> {
+  $$KeyValuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KeyValuesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KeyValuesTable> {
+  $$KeyValuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$KeyValuesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KeyValuesTable,
+          KeyValueRow,
+          $$KeyValuesTableFilterComposer,
+          $$KeyValuesTableOrderingComposer,
+          $$KeyValuesTableAnnotationComposer,
+          $$KeyValuesTableCreateCompanionBuilder,
+          $$KeyValuesTableUpdateCompanionBuilder,
+          (
+            KeyValueRow,
+            BaseReferences<_$AppDatabase, $KeyValuesTable, KeyValueRow>,
+          ),
+          KeyValueRow,
+          PrefetchHooks Function()
+        > {
+  $$KeyValuesTableTableManager(_$AppDatabase db, $KeyValuesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KeyValuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KeyValuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KeyValuesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KeyValuesCompanion(
+                key: key,
+                value: value,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => KeyValuesCompanion.insert(
+                key: key,
+                value: value,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KeyValuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KeyValuesTable,
+      KeyValueRow,
+      $$KeyValuesTableFilterComposer,
+      $$KeyValuesTableOrderingComposer,
+      $$KeyValuesTableAnnotationComposer,
+      $$KeyValuesTableCreateCompanionBuilder,
+      $$KeyValuesTableUpdateCompanionBuilder,
+      (
+        KeyValueRow,
+        BaseReferences<_$AppDatabase, $KeyValuesTable, KeyValueRow>,
+      ),
+      KeyValueRow,
+      PrefetchHooks Function()
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$SessionsTableTableManager get sessions =>
+      $$SessionsTableTableManager(_db, _db.sessions);
+  $$KeyValuesTableTableManager get keyValues =>
+      $$KeyValuesTableTableManager(_db, _db.keyValues);
+}

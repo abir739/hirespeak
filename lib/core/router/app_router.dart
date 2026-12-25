@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/firebase/auth_providers.dart';
+import '../../data/data_providers.dart';
 import '../../features/auth/ui/login_screen.dart';
 import '../../features/auth/ui/register_screen.dart';
 import '../../features/home/ui/home_screen.dart';
 import '../../features/library/ui/library_screen.dart';
-import '../../features/onboarding/logic/onboarding_provider.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
 import '../../features/practice/ui/feedback_screen.dart';
 import '../../features/practice/ui/practice_screen.dart';
@@ -19,16 +19,14 @@ import '../../features/shell/ui/app_shell.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final firebaseReady = ref.watch(firebaseReadyProvider);
   final authUser = ref.watch(authUserStreamProvider);
-  final onboardingCompleted = ref.watch(onboardingCompletedProvider);
+  // Only the onboarding flag matters here: watching all settings would
+  // rebuild the router, and reset navigation, on every settings change.
+  final completed = ref.watch(settingsProvider.select((s) => s.value?.onboardingCompleted));
 
   return GoRouter(
     initialLocation: '/home',
     redirect: (context, state) {
       final authResolved = authUser.maybeWhen(
-        data: (v) => v,
-        orElse: () => null,
-      );
-      final completed = onboardingCompleted.maybeWhen(
         data: (v) => v,
         orElse: () => null,
       );

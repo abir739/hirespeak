@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/models/question.dart';
-import '../../progress/logic/progress_provider.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/models/user_settings.dart';
 import 'question_bank_provider.dart';
 
 final dailyQuestionProvider = Provider<DailyQuestion>((ref) {
   final bank = ref.watch(questionBankProvider);
-  final languages = ref.watch(progressProvider.select((p) => p.practiceLanguages));
+  final languages = ref.watch(
+    settingsProvider.select((s) => (s.value ?? UserSettings.initial).practiceLanguages),
+  );
 
   final inLanguages = bank.filter(languages: languages);
   final candidates = inLanguages.isNotEmpty ? inLanguages : bank.questions;
