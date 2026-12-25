@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import '../../../core/text/text_normalizer.dart';
 import '../../../data/models/question.dart';
 
 class FeedbackResult {
@@ -21,14 +22,14 @@ class FeedbackEngine {
     required Question question,
     required String transcript,
   }) {
-    final normalized = _normalize(transcript);
+    final normalized = TextNormalizer.normalize(transcript);
     final covered = <String>[];
     final missing = <String>[];
 
     for (final kw in question.keywords) {
-      final needle = _normalize(kw);
+      final needle = TextNormalizer.normalize(kw);
       if (needle.isEmpty) continue;
-      if (normalized.contains(needle)) {
+      if (TextNormalizer.containsAtWordStart(normalized, needle)) {
         covered.add(kw);
       } else {
         missing.add(kw);
@@ -36,9 +37,9 @@ class FeedbackEngine {
     }
 
     final coverage = question.keywords.isEmpty ? 0.0 : (covered.length / question.keywords.length);
-    final wordCount = _wordCount(normalized);
+    final wordCount = TextNormalizer.wordCount(normalized);
     final lengthFactor = (wordCount / 55).clamp(0.0, 1.0); // ~55 words
-    final penaltyForEmpty = normalized.trim().isEmpty ? 0.0 : 1.0;
+    final penaltyForEmpty = normalized.isEmpty ? 0.0 : 1.0;
 
     final raw = (coverage * 70.0) + (lengthFactor * 30.0);
     final score = (raw * penaltyForEmpty).round().clamp(0, 100);
@@ -49,18 +50,4 @@ class FeedbackEngine {
       score: score,
     );
   }
-
-  String _normalize(String s) {
-    return s
-        .toLowerCase()
-        .replaceAll(RegExp(r"[^a-z0-9\s]"), " ")
-        .replaceAll(RegExp(r"\s+"), " ")
-        .trim();
-  }
-
-  int _wordCount(String normalized) {
-    if (normalized.isEmpty) return 0;
-    return normalized.split(' ').where((w) => w.isNotEmpty).length;
-  }
 }
-
