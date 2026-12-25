@@ -25,8 +25,12 @@ class RecordingFiles {
 
   static Future<bool> exists(String path) => File(path).exists();
 
+  /// Deletes a recording; a file that is already gone is not an error.
   static Future<void> delete(String path) async {
-    final file = File(path);
-    if (await file.exists()) await file.delete();
+    try {
+      await File(path).delete();
+    } on PathNotFoundException {
+      // Already deleted.
+    }
   }
 }
