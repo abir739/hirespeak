@@ -55,7 +55,7 @@ class HomeScreen extends ConsumerWidget {
                           PracticeScreen.openWithQuestion(context, daily.question.id);
                         },
                         icon: const Icon(Icons.mic),
-                        label: const Text('Start 5-min practice'),
+                        label: const Text('Practise this question'),
                       ),
                       data: (session) {
                         if (session != null) {
@@ -71,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
                             PracticeScreen.openWithQuestion(context, daily.question.id);
                           },
                           icon: const Icon(Icons.mic),
-                          label: const Text('Start 5-min practice'),
+                          label: const Text('Practise this question'),
                         );
                       },
                     ),
