@@ -19,7 +19,7 @@ service cloud.firestore {
       let s = request.resource.data;
       return s.keys().hasOnly([
                'sessionId', 'questionId', 'transcript', 'coveredKeywords',
-               'missingKeywords', 'score', 'timestampMs', 'durationSec'
+               'missingKeywords', 'score', 'timestampMs', 'durationSec', 'metrics'
              ])
           && s.sessionId == sessionId
           && s.questionId is string && s.questionId.size() <= 200
@@ -28,7 +28,8 @@ service cloud.firestore {
           && s.missingKeywords is list && s.missingKeywords.size() <= 50
           && s.score is int && s.score >= 0 && s.score <= 100
           && s.timestampMs is int
-          && s.durationSec is int && s.durationSec >= 0;
+          && s.durationSec is int && s.durationSec >= 0
+          && (!('metrics' in s) || (s.metrics is map && s.metrics.size() <= 10));
     }
 
     function isValidUserDoc() {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../core/speech/speech_metrics.dart';
 import '../models/question.dart';
 import '../models/session_result.dart';
 import '../models/stored_user_question.dart';
@@ -33,6 +34,9 @@ class Sessions extends Table {
   IntColumn get score => integer()();
   IntColumn get timestampMs => integer()();
   IntColumn get durationSec => integer()();
+
+  /// [SpeechMetrics] as JSON; null for sessions from before schema 3.
+  TextColumn get metrics => text().nullable()();
 
   /// When the session was last confirmed in the cloud; null until then.
   IntColumn get syncedAtMs => integer().nullable()();
@@ -69,7 +73,19 @@ class UserQuestions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions])
+/// Where the audio of a session is kept. Local only: recordings never leave
+/// the device and are not part of sync.
+@DataClassName('RecordingRow')
+class Recordings extends Table {
+  TextColumn get sessionId => text()();
+  TextColumn get path => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sessionId};
+}
+
+@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions, Recordings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
 
@@ -86,12 +102,16 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, from, to) async {
           if (from < 2) await m.createTable(userQuestions);
+          if (from < 3) {
+            await m.addColumn(sessions, sessions.metrics);
+            await m.createTable(recordings);
+          }
         },
       );
 
@@ -147,6 +167,7 @@ class AppDatabase extends _$AppDatabase {
         score: row.score,
         timestampMs: row.timestampMs,
         durationSec: row.durationSec,
+        metrics: row.metrics == null ? null : SpeechMetrics.fromJson(_decodeJson(row.metrics!)),
       );
 
   SessionsCompanion _toCompanion(SessionResult s, {int? syncedAtMs}) => SessionsCompanion.insert(
@@ -158,8 +179,51 @@ class AppDatabase extends _$AppDatabase {
         score: s.score,
         timestampMs: s.timestampMs,
         durationSec: s.durationSec,
+        metrics: Value(s.metrics == null ? null : jsonEncode(s.metrics!.toJson())),
         syncedAtMs: Value(syncedAtMs),
       );
+
+  // ---------------------------------------------------------------------------
+  // Recordings
+
+  Future<void> saveRecording(String sessionId, String path, {required int nowMs}) {
+    return into(recordings).insertOnConflictUpdate(
+      RecordingsCompanion.insert(sessionId: sessionId, path: path, createdAtMs: nowMs),
+    );
+  }
+
+  /// The recording of a session, or null when there is none.
+  Future<String?> recordingPath(String sessionId) async {
+    final query = select(recordings)..where((r) => r.sessionId.equals(sessionId));
+    return (await query.getSingleOrNull())?.path;
+  }
+
+  Stream<Set<String>> watchRecordedSessionIds() {
+    return select(recordings).map((r) => r.sessionId).watch().map((ids) => ids.toSet());
+  }
+
+  /// Removes all but the [keep] newest recordings and returns the paths of
+  /// the removed ones, so the caller can delete the files.
+  Future<List<String>> pruneRecordings({required int keep}) {
+    return transaction(() async {
+      final query = select(recordings)
+        ..orderBy([(r) => OrderingTerm.desc(r.createdAtMs)])
+        ..limit(-1, offset: keep);
+      final old = await query.get();
+      if (old.isEmpty) return const [];
+      await (delete(recordings)..where((r) => r.sessionId.isIn(old.map((o) => o.sessionId)))).go();
+      return [for (final o in old) o.path];
+    });
+  }
+
+  /// Removes every recording and returns their paths.
+  Future<List<String>> deleteAllRecordings() {
+    return transaction(() async {
+      final paths = await select(recordings).map((r) => r.path).get();
+      await delete(recordings).go();
+      return paths;
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // Settings

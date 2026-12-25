@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/services/firebase/auth_providers.dart';
 import '../core/services/firebase/firestore_instance.dart';
+import '../core/speech/recording_files.dart';
 import 'local/app_database.dart';
 import 'models/session_result.dart';
 import 'questions/personal_questions.dart';
@@ -33,6 +34,33 @@ final currentUidProvider = Provider<String?>((ref) {
 /// All sessions, newest first.
 final sessionsProvider = StreamProvider<List<SessionResult>>((ref) {
   return ref.watch(appDatabaseProvider).watchSessions();
+});
+
+/// Recordings of the current browser tab. On the web a recording is a blob
+/// URL that dies with the page, so it is kept in memory, never in the DB.
+final transientRecordingsProvider = NotifierProvider<TransientRecordings, Map<String, String>>(TransientRecordings.new);
+
+class TransientRecordings extends Notifier<Map<String, String>> {
+  @override
+  Map<String, String> build() => const {};
+
+  void add(String sessionId, String path) => state = {...state, sessionId: path};
+
+  void clear() => state = const {};
+}
+
+/// The audio of a session, if it is still available on this device.
+final recordingPathProvider = FutureProvider.family<String?, String>((ref, sessionId) async {
+  final transient = ref.watch(transientRecordingsProvider)[sessionId];
+  if (transient != null) return transient;
+  ref.watch(recordedSessionIdsProvider);
+  final path = await ref.watch(appDatabaseProvider).recordingPath(sessionId);
+  if (path == null || !await RecordingFiles.exists(path)) return null;
+  return path;
+});
+
+final recordedSessionIdsProvider = StreamProvider<Set<String>>((ref) {
+  return ref.watch(appDatabaseProvider).watchRecordedSessionIds();
 });
 
 final settingsProvider = StreamProvider<UserSettings>((ref) {
@@ -112,16 +140,38 @@ class SessionActions {
 
   final Ref _ref;
 
-  Future<void> record(SessionResult session) async {
-    await _ref.read(appDatabaseProvider).insertSession(session);
+  /// How many recordings are kept on the device; older ones are deleted.
+  /// A two-minute answer is about 4 MB, so this stays around 120 MB.
+  static const keptRecordings = 30;
+
+  /// Saves a session and, when given, its audio. Audio stays on the device.
+  Future<void> record(SessionResult session, {String? audioPath}) async {
+    final db = _ref.read(appDatabaseProvider);
+    await db.insertSession(session);
     unawaited(_ref.read(syncControllerProvider.notifier).sync());
+
+    if (audioPath == null) return;
+    if (!RecordingFiles.persistent) {
+      _ref.read(transientRecordingsProvider.notifier).add(session.sessionId, audioPath);
+      return;
+    }
+    await db.saveRecording(session.sessionId, audioPath, nowMs: DateTime.now().millisecondsSinceEpoch);
+    for (final old in await db.pruneRecordings(keep: keptRecordings)) {
+      await RecordingFiles.delete(old);
+    }
   }
 
-  /// Deletes every session, also from the cloud when signed in.
+  /// Deletes every session and recording, sessions also from the cloud
+  /// when signed in.
   Future<void> deleteAll() async {
+    final db = _ref.read(appDatabaseProvider);
+    for (final path in await db.deleteAllRecordings()) {
+      await RecordingFiles.delete(path);
+    }
+    _ref.read(transientRecordingsProvider.notifier).clear();
+
     final uid = _ref.read(currentUidProvider);
     final remote = _ref.read(remoteStoreProvider);
-    final db = _ref.read(appDatabaseProvider);
     if (uid != null && remote != null) {
       await SyncService(local: db, remote: remote).deleteAllSessions(uid);
     } else {

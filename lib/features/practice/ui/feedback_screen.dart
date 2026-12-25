@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../data/data_providers.dart';
 import '../../practice/logic/question_bank_provider.dart';
 import '../logic/sessions_provider.dart';
+import 'widgets/answer_player.dart';
+import 'widgets/delivery_card.dart';
 
 class FeedbackScreen extends ConsumerWidget {
   const FeedbackScreen({super.key, required this.sessionId});
@@ -45,7 +48,11 @@ class FeedbackScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Confidence score', style: Theme.of(context).textTheme.titleMedium),
+                        Text('Content score', style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          'Key points covered and how complete the answer is.',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+                        ),
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -74,6 +81,10 @@ class FeedbackScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (session.metrics != null) ...[
+                  const SizedBox(height: 16),
+                  DeliveryCard(metrics: session.metrics!),
+                ],
                 const SizedBox(height: 16),
                 Card(
                   child: Padding(
@@ -84,6 +95,10 @@ class FeedbackScreen extends ConsumerWidget {
                         Text('Transcript', style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 8),
                         Text(session.transcript.isEmpty ? '(empty)' : session.transcript),
+                        if (ref.watch(recordingPathProvider(session.sessionId)).value case final path?) ...[
+                          const SizedBox(height: 8),
+                          AnswerPlayer(path: path),
+                        ],
                       ],
                     ),
                   ),

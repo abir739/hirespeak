@@ -23,12 +23,15 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 - [x] CI: generated-code check, analysis, tests, web and APK builds
 - [x] Android and web only (iOS and desktop removed)
 
-## Milestone 2: practice
+## Milestone 2: practice (done)
 
-- Record your answer and play it back (Android and web)
-- Speaking metrics, calculated on the device: words per minute, pauses, answer length against a 60–90 second target, filler words (*um, like, basically* / *euh, ben, du coup, en fait, genre, voilà*)
-- Session history screen with transcript and metrics
-- Language-aware tests for every metric
+- [x] Record your answer and play it back (Android and web)
+- [x] On-device transcription on Android with Whisper base (148 MB, downloaded once and verified); live browser captions on the web
+- [x] Editable transcript before scoring, and a "type instead" option
+- [x] Speaking metrics, calculated on the device: words per minute, long pauses, answer length against a 45 s to 2 min target, filler words in English and French
+- [x] Metrics sync with the session; audio stays on the device (newest 30 kept)
+- [x] Practice history screen with transcript and metrics
+- [x] Language-aware tests for every metric
 
 ## Milestone 3: AI coach
 
@@ -63,3 +66,7 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 - Deleting your practice history on one device does not remove sessions that another device recorded but has not synced yet.
 - The Android application id is still `com.example.hirespeak`. Changing it means registering a new Android app in Firebase.
 - The web build has no Firebase configuration yet, so it keeps data in the browser only.
+- whisper_ggml bundles a minimal FFmpeg build, which makes the APK noticeably larger. Per-ABI APKs (`flutter build apk --split-per-abi`) keep each download smaller.
+- Whisper base can mishear accented speech or technical terms; that's why the transcript is editable. A larger model (small, 488 MB) is more accurate but slower on a phone.
+- On the web, recordings are temporary: they can be replayed until the tab is closed.
+- Live captions on the web need a browser with the Web Speech API (Chrome or Edge). In other browsers, the answer is still recorded and you type the transcript.

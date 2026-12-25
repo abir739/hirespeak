@@ -6,6 +6,7 @@ import '../../../core/services/firebase/auth_providers.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/models/user_settings.dart';
+import '../../practice/ui/widgets/speech_model_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -34,6 +35,7 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
+            const SpeechModelCard(allowDelete: true),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -115,8 +117,9 @@ class ProfileScreen extends ConsumerWidget {
         title: const Text('Delete practice history?'),
         content: Text(
           signedIn
-              ? 'All your sessions will be deleted on every device and in the cloud. This cannot be undone.'
-              : 'All sessions on this device will be deleted. This cannot be undone.',
+              ? 'All your sessions will be deleted on every device and in the cloud, '
+                  'with the recordings on this device. This cannot be undone.'
+              : 'All sessions and recordings on this device will be deleted. This cannot be undone.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),

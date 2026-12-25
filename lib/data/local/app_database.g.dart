@@ -89,6 +89,17 @@ class $SessionsTable extends Sessions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _metricsMeta = const VerificationMeta(
+    'metrics',
+  );
+  @override
+  late final GeneratedColumn<String> metrics = GeneratedColumn<String>(
+    'metrics',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncedAtMsMeta = const VerificationMeta(
     'syncedAtMs',
   );
@@ -110,6 +121,7 @@ class $SessionsTable extends Sessions
     score,
     timestampMs,
     durationSec,
+    metrics,
     syncedAtMs,
   ];
   @override
@@ -175,6 +187,12 @@ class $SessionsTable extends Sessions
     } else if (isInserting) {
       context.missing(_durationSecMeta);
     }
+    if (data.containsKey('metrics')) {
+      context.handle(
+        _metricsMeta,
+        metrics.isAcceptableOrUnknown(data['metrics']!, _metricsMeta),
+      );
+    }
     if (data.containsKey('synced_at_ms')) {
       context.handle(
         _syncedAtMsMeta,
@@ -229,6 +247,10 @@ class $SessionsTable extends Sessions
         DriftSqlType.int,
         data['${effectivePrefix}duration_sec'],
       )!,
+      metrics: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metrics'],
+      ),
       syncedAtMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}synced_at_ms'],
@@ -257,6 +279,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
   final int timestampMs;
   final int durationSec;
 
+  /// [SpeechMetrics] as JSON; null for sessions from before schema 3.
+  final String? metrics;
+
   /// When the session was last confirmed in the cloud; null until then.
   final int? syncedAtMs;
   const SessionRow({
@@ -268,6 +293,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     required this.score,
     required this.timestampMs,
     required this.durationSec,
+    this.metrics,
     this.syncedAtMs,
   });
   @override
@@ -289,6 +315,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     map['score'] = Variable<int>(score);
     map['timestamp_ms'] = Variable<int>(timestampMs);
     map['duration_sec'] = Variable<int>(durationSec);
+    if (!nullToAbsent || metrics != null) {
+      map['metrics'] = Variable<String>(metrics);
+    }
     if (!nullToAbsent || syncedAtMs != null) {
       map['synced_at_ms'] = Variable<int>(syncedAtMs);
     }
@@ -305,6 +334,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       score: Value(score),
       timestampMs: Value(timestampMs),
       durationSec: Value(durationSec),
+      metrics: metrics == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metrics),
       syncedAtMs: syncedAtMs == null && nullToAbsent
           ? const Value.absent()
           : Value(syncedAtMs),
@@ -329,6 +361,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       score: serializer.fromJson<int>(json['score']),
       timestampMs: serializer.fromJson<int>(json['timestampMs']),
       durationSec: serializer.fromJson<int>(json['durationSec']),
+      metrics: serializer.fromJson<String?>(json['metrics']),
       syncedAtMs: serializer.fromJson<int?>(json['syncedAtMs']),
     );
   }
@@ -344,6 +377,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       'score': serializer.toJson<int>(score),
       'timestampMs': serializer.toJson<int>(timestampMs),
       'durationSec': serializer.toJson<int>(durationSec),
+      'metrics': serializer.toJson<String?>(metrics),
       'syncedAtMs': serializer.toJson<int?>(syncedAtMs),
     };
   }
@@ -357,6 +391,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     int? score,
     int? timestampMs,
     int? durationSec,
+    Value<String?> metrics = const Value.absent(),
     Value<int?> syncedAtMs = const Value.absent(),
   }) => SessionRow(
     id: id ?? this.id,
@@ -367,6 +402,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     score: score ?? this.score,
     timestampMs: timestampMs ?? this.timestampMs,
     durationSec: durationSec ?? this.durationSec,
+    metrics: metrics.present ? metrics.value : this.metrics,
     syncedAtMs: syncedAtMs.present ? syncedAtMs.value : this.syncedAtMs,
   );
   SessionRow copyWithCompanion(SessionsCompanion data) {
@@ -391,6 +427,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       durationSec: data.durationSec.present
           ? data.durationSec.value
           : this.durationSec,
+      metrics: data.metrics.present ? data.metrics.value : this.metrics,
       syncedAtMs: data.syncedAtMs.present
           ? data.syncedAtMs.value
           : this.syncedAtMs,
@@ -408,6 +445,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
           ..write('score: $score, ')
           ..write('timestampMs: $timestampMs, ')
           ..write('durationSec: $durationSec, ')
+          ..write('metrics: $metrics, ')
           ..write('syncedAtMs: $syncedAtMs')
           ..write(')'))
         .toString();
@@ -423,6 +461,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     score,
     timestampMs,
     durationSec,
+    metrics,
     syncedAtMs,
   );
   @override
@@ -437,6 +476,7 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
           other.score == this.score &&
           other.timestampMs == this.timestampMs &&
           other.durationSec == this.durationSec &&
+          other.metrics == this.metrics &&
           other.syncedAtMs == this.syncedAtMs);
 }
 
@@ -449,6 +489,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
   final Value<int> score;
   final Value<int> timestampMs;
   final Value<int> durationSec;
+  final Value<String?> metrics;
   final Value<int?> syncedAtMs;
   final Value<int> rowid;
   const SessionsCompanion({
@@ -460,6 +501,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
     this.score = const Value.absent(),
     this.timestampMs = const Value.absent(),
     this.durationSec = const Value.absent(),
+    this.metrics = const Value.absent(),
     this.syncedAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -472,6 +514,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
     required int score,
     required int timestampMs,
     required int durationSec,
+    this.metrics = const Value.absent(),
     this.syncedAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -491,6 +534,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
     Expression<int>? score,
     Expression<int>? timestampMs,
     Expression<int>? durationSec,
+    Expression<String>? metrics,
     Expression<int>? syncedAtMs,
     Expression<int>? rowid,
   }) {
@@ -503,6 +547,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
       if (score != null) 'score': score,
       if (timestampMs != null) 'timestamp_ms': timestampMs,
       if (durationSec != null) 'duration_sec': durationSec,
+      if (metrics != null) 'metrics': metrics,
       if (syncedAtMs != null) 'synced_at_ms': syncedAtMs,
       if (rowid != null) 'rowid': rowid,
     });
@@ -517,6 +562,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
     Value<int>? score,
     Value<int>? timestampMs,
     Value<int>? durationSec,
+    Value<String?>? metrics,
     Value<int?>? syncedAtMs,
     Value<int>? rowid,
   }) {
@@ -529,6 +575,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
       score: score ?? this.score,
       timestampMs: timestampMs ?? this.timestampMs,
       durationSec: durationSec ?? this.durationSec,
+      metrics: metrics ?? this.metrics,
       syncedAtMs: syncedAtMs ?? this.syncedAtMs,
       rowid: rowid ?? this.rowid,
     );
@@ -565,6 +612,9 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
     if (durationSec.present) {
       map['duration_sec'] = Variable<int>(durationSec.value);
     }
+    if (metrics.present) {
+      map['metrics'] = Variable<String>(metrics.value);
+    }
     if (syncedAtMs.present) {
       map['synced_at_ms'] = Variable<int>(syncedAtMs.value);
     }
@@ -585,6 +635,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRow> {
           ..write('score: $score, ')
           ..write('timestampMs: $timestampMs, ')
           ..write('durationSec: $durationSec, ')
+          ..write('metrics: $metrics, ')
           ..write('syncedAtMs: $syncedAtMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1233,12 +1284,282 @@ class UserQuestionsCompanion extends UpdateCompanion<UserQuestionRow> {
   }
 }
 
+class $RecordingsTable extends Recordings
+    with TableInfo<$RecordingsTable, RecordingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sessionId, path, createdAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recordings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId};
+  @override
+  RecordingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordingRow(
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $RecordingsTable createAlias(String alias) {
+    return $RecordingsTable(attachedDatabase, alias);
+  }
+}
+
+class RecordingRow extends DataClass implements Insertable<RecordingRow> {
+  final String sessionId;
+  final String path;
+  final int createdAtMs;
+  const RecordingRow({
+    required this.sessionId,
+    required this.path,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['path'] = Variable<String>(path);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  RecordingsCompanion toCompanion(bool nullToAbsent) {
+    return RecordingsCompanion(
+      sessionId: Value(sessionId),
+      path: Value(path),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory RecordingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordingRow(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      path: serializer.fromJson<String>(json['path']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'path': serializer.toJson<String>(path),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  RecordingRow copyWith({String? sessionId, String? path, int? createdAtMs}) =>
+      RecordingRow(
+        sessionId: sessionId ?? this.sessionId,
+        path: path ?? this.path,
+        createdAtMs: createdAtMs ?? this.createdAtMs,
+      );
+  RecordingRow copyWithCompanion(RecordingsCompanion data) {
+    return RecordingRow(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      path: data.path.present ? data.path.value : this.path,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordingRow(')
+          ..write('sessionId: $sessionId, ')
+          ..write('path: $path, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sessionId, path, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordingRow &&
+          other.sessionId == this.sessionId &&
+          other.path == this.path &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class RecordingsCompanion extends UpdateCompanion<RecordingRow> {
+  final Value<String> sessionId;
+  final Value<String> path;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const RecordingsCompanion({
+    this.sessionId = const Value.absent(),
+    this.path = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordingsCompanion.insert({
+    required String sessionId,
+    required String path,
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       path = Value(path),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<RecordingRow> custom({
+    Expression<String>? sessionId,
+    Expression<String>? path,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (path != null) 'path': path,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordingsCompanion copyWith({
+    Value<String>? sessionId,
+    Value<String>? path,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return RecordingsCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      path: path ?? this.path,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordingsCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('path: $path, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SessionsTable sessions = $SessionsTable(this);
   late final $KeyValuesTable keyValues = $KeyValuesTable(this);
   late final $UserQuestionsTable userQuestions = $UserQuestionsTable(this);
+  late final $RecordingsTable recordings = $RecordingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1247,6 +1568,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessions,
     keyValues,
     userQuestions,
+    recordings,
   ];
 }
 
@@ -1260,6 +1582,7 @@ typedef $$SessionsTableCreateCompanionBuilder =
       required int score,
       required int timestampMs,
       required int durationSec,
+      Value<String?> metrics,
       Value<int?> syncedAtMs,
       Value<int> rowid,
     });
@@ -1273,6 +1596,7 @@ typedef $$SessionsTableUpdateCompanionBuilder =
       Value<int> score,
       Value<int> timestampMs,
       Value<int> durationSec,
+      Value<String?> metrics,
       Value<int?> syncedAtMs,
       Value<int> rowid,
     });
@@ -1325,6 +1649,11 @@ class $$SessionsTableFilterComposer
 
   ColumnFilters<int> get durationSec => $composableBuilder(
     column: $table.durationSec,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metrics => $composableBuilder(
+    column: $table.metrics,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1383,6 +1712,11 @@ class $$SessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get metrics => $composableBuilder(
+    column: $table.metrics,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get syncedAtMs => $composableBuilder(
     column: $table.syncedAtMs,
     builder: (column) => ColumnOrderings(column),
@@ -1436,6 +1770,9 @@ class $$SessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get metrics =>
+      $composableBuilder(column: $table.metrics, builder: (column) => column);
+
   GeneratedColumn<int> get syncedAtMs => $composableBuilder(
     column: $table.syncedAtMs,
     builder: (column) => column,
@@ -1481,6 +1818,7 @@ class $$SessionsTableTableManager
                 Value<int> score = const Value.absent(),
                 Value<int> timestampMs = const Value.absent(),
                 Value<int> durationSec = const Value.absent(),
+                Value<String?> metrics = const Value.absent(),
                 Value<int?> syncedAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SessionsCompanion(
@@ -1492,6 +1830,7 @@ class $$SessionsTableTableManager
                 score: score,
                 timestampMs: timestampMs,
                 durationSec: durationSec,
+                metrics: metrics,
                 syncedAtMs: syncedAtMs,
                 rowid: rowid,
               ),
@@ -1505,6 +1844,7 @@ class $$SessionsTableTableManager
                 required int score,
                 required int timestampMs,
                 required int durationSec,
+                Value<String?> metrics = const Value.absent(),
                 Value<int?> syncedAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SessionsCompanion.insert(
@@ -1516,6 +1856,7 @@ class $$SessionsTableTableManager
                 score: score,
                 timestampMs: timestampMs,
                 durationSec: durationSec,
+                metrics: metrics,
                 syncedAtMs: syncedAtMs,
                 rowid: rowid,
               ),
@@ -1909,6 +2250,170 @@ typedef $$UserQuestionsTableProcessedTableManager =
       UserQuestionRow,
       PrefetchHooks Function()
     >;
+typedef $$RecordingsTableCreateCompanionBuilder =
+    RecordingsCompanion Function({
+      required String sessionId,
+      required String path,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $$RecordingsTableUpdateCompanionBuilder =
+    RecordingsCompanion Function({
+      Value<String> sessionId,
+      Value<String> path,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $$RecordingsTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordingsTable> {
+  $$RecordingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecordingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordingsTable> {
+  $$RecordingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordingsTable> {
+  $$RecordingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$RecordingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecordingsTable,
+          RecordingRow,
+          $$RecordingsTableFilterComposer,
+          $$RecordingsTableOrderingComposer,
+          $$RecordingsTableAnnotationComposer,
+          $$RecordingsTableCreateCompanionBuilder,
+          $$RecordingsTableUpdateCompanionBuilder,
+          (
+            RecordingRow,
+            BaseReferences<_$AppDatabase, $RecordingsTable, RecordingRow>,
+          ),
+          RecordingRow,
+          PrefetchHooks Function()
+        > {
+  $$RecordingsTableTableManager(_$AppDatabase db, $RecordingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordingsCompanion(
+                sessionId: sessionId,
+                path: path,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required String path,
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => RecordingsCompanion.insert(
+                sessionId: sessionId,
+                path: path,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecordingsTable,
+      RecordingRow,
+      $$RecordingsTableFilterComposer,
+      $$RecordingsTableOrderingComposer,
+      $$RecordingsTableAnnotationComposer,
+      $$RecordingsTableCreateCompanionBuilder,
+      $$RecordingsTableUpdateCompanionBuilder,
+      (
+        RecordingRow,
+        BaseReferences<_$AppDatabase, $RecordingsTable, RecordingRow>,
+      ),
+      RecordingRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1919,4 +2424,6 @@ class $AppDatabaseManager {
       $$KeyValuesTableTableManager(_db, _db.keyValues);
   $$UserQuestionsTableTableManager get userQuestions =>
       $$UserQuestionsTableTableManager(_db, _db.userQuestions);
+  $$RecordingsTableTableManager get recordings =>
+      $$RecordingsTableTableManager(_db, _db.recordings);
 }
