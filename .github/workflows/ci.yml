@@ -68,11 +68,14 @@ jobs:
       - run: flutter build web --release
 
       # whisper_ggml compiles whisper.cpp with this exact NDK and CMake;
-      # the runner image doesn't ship them.
+      # the runner image doesn't ship them. NDK 29 comes with a license the
+      # image hasn't accepted, so accept the licenses first.
       - name: Install the NDK and CMake for whisper_ggml
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.13113456" "cmake;3.22.1" > /dev/null
-          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "ndk;29.0.13113456" "cmake;3.22.1"
+          ls -d "$ANDROID_HOME/ndk/29.0.13113456" "$ANDROID_HOME/cmake/3.22.1"
 
       - run: flutter build apk --release
 
