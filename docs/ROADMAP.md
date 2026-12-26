@@ -36,12 +36,15 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 
 ## Milestone 3: AI coach
 
+- [x] Feedback after each answer, on demand, returned as validated JSON: STAR structure, strengths, improvements, and language corrections with explanations
+- [x] A rewritten version of your own answer, at C1 level rather than native-perfect, with placeholders instead of invented details
+- [x] Free tier only (Gemini through Firebase AI Logic on the Spark plan), behind an interface so the provider can change; `-latest` model aliases with a fallback
+- [x] Only text is sent, after a one-time consent on the device that explains the free tier's terms (Google may use the content)
 - Paste a job description to get questions tailored to it and to your personal questions
-- Feedback after each answer, returned as validated JSON: STAR structure, content, and language corrections with explanations
-- A rewritten version of your own answer, at C1 level rather than native-perfect
+- Sync AI reviews between devices (new Firestore rules)
+- An eval suite: labelled answers, checked offline on every PR and against the real model weekly
 - A phrasebook of corrected sentences, reviewed with spaced repetition (FSRS)
-- Free tier only (Gemini through Firebase AI Logic on the Spark plan), behind an interface so the provider can change
-- Only text is sent, with an option to remove names first; the free tier's terms allow Google to use the content
+- An option to remove names before sending
 
 ## Milestone 4: pronunciation and listening
 
@@ -64,6 +67,8 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 
 ## Known limitations
 
+- AI reviews are saved on the device that asked for them; they don't sync yet.
+- The free Gemini quota is small (Google shows the live limits per model in AI Studio) and can change without notice.
 - Deleting your practice history on one device does not remove sessions that another device recorded but has not synced yet.
 - The web build has no Firebase configuration yet, so it keeps data in the browser only.
 - whisper_ggml bundles a minimal FFmpeg build, which makes the APK noticeably larger. Per-ABI APKs (`flutter build apk --split-per-abi`) keep each download smaller.

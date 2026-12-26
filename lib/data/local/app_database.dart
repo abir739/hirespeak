@@ -7,6 +7,7 @@ import '../../core/speech/speech_metrics.dart';
 import '../models/question.dart';
 import '../models/session_result.dart';
 import '../models/stored_user_question.dart';
+import '../models/stored_coach_review.dart';
 import '../models/user_settings.dart';
 
 part 'app_database.g.dart';
@@ -85,11 +86,28 @@ class Recordings extends Table {
   Set<Column<Object>> get primaryKey => {sessionId};
 }
 
-@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions, Recordings])
+/// The AI coach's review of a session, as JSON. Local only for now.
+@DataClassName('CoachReviewRow')
+class CoachReviews extends Table {
+  TextColumn get sessionId => text()();
+  TextColumn get json => text()();
+
+  /// The model that wrote the review.
+  TextColumn get model => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sessionId};
+}
+
+@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions, Recordings, CoachReviews])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
 
   static const _settingsKey = 'settings';
+
+  /// Device-only: never read by sync.
+  static const _aiConsentKey = 'aiConsent';
 
   static QueryExecutor _openDefault() {
     return driftDatabase(
@@ -102,7 +120,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,6 +130,7 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(sessions, sessions.metrics);
             await m.createTable(recordings);
           }
+          if (from < 4) await m.createTable(coachReviews);
         },
       );
 
@@ -156,7 +175,13 @@ class AppDatabase extends _$AppDatabase {
         .write(SessionsCompanion(syncedAtMs: Value(syncedAtMs)));
   }
 
-  Future<void> deleteAllSessions() => delete(sessions).go();
+  /// Deletes every session and its AI review.
+  Future<void> deleteAllSessions() {
+    return transaction(() async {
+      await delete(coachReviews).go();
+      await delete(sessions).go();
+    });
+  }
 
   SessionResult _toSession(SessionRow row) => SessionResult(
         sessionId: row.id,
@@ -254,6 +279,42 @@ class AppDatabase extends _$AppDatabase {
 
   UserSettings _decodeSettings(String raw) =>
       UserSettings.fromJson((jsonDecode(raw) as Map).cast<String, Object?>());
+
+  // ---------------------------------------------------------------------------
+  // AI coach
+
+  Stream<StoredCoachReview?> watchCoachReview(String sessionId) {
+    final query = select(coachReviews)..where((r) => r.sessionId.equals(sessionId));
+    return query.watchSingleOrNull().map(
+          (row) => row == null
+              ? null
+              : StoredCoachReview(json: _decodeJson(row.json), model: row.model, createdAtMs: row.createdAtMs),
+        );
+  }
+
+  Future<void> saveCoachReview(String sessionId, StoredCoachReview review) {
+    return into(coachReviews).insertOnConflictUpdate(
+      CoachReviewsCompanion.insert(
+        sessionId: sessionId,
+        json: jsonEncode(review.json),
+        model: review.model,
+        createdAtMs: review.createdAtMs,
+      ),
+    );
+  }
+
+  /// Whether the user accepted that answers are sent to the AI service, on
+  /// this device.
+  Stream<bool> watchAiConsent() {
+    final query = select(keyValues)..where((kv) => kv.key.equals(_aiConsentKey));
+    return query.watchSingleOrNull().map((row) => row?.value == 'true');
+  }
+
+  Future<void> writeAiConsent(bool accepted, {required int nowMs}) {
+    return into(keyValues).insertOnConflictUpdate(
+      KeyValuesCompanion.insert(key: _aiConsentKey, value: '$accepted', updatedAtMs: nowMs),
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // User questions
