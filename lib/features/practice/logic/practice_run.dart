@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/data_providers.dart';
+import '../../../data/models/job.dart';
 import '../../../data/models/practice_language.dart';
 import '../../../data/models/question.dart';
 import '../../../data/models/session_result.dart';
@@ -12,7 +13,7 @@ import 'question_bank_provider.dart';
 
 /// Which questions a free practice draws from.
 class PracticeFilter {
-  const PracticeFilter({required this.languages, this.category, this.onlyMine = false});
+  const PracticeFilter({required this.languages, this.category, this.onlyMine = false, this.jobId});
 
   /// Never empty: the language picker requires one selection.
   final Set<PracticeLanguage> languages;
@@ -23,10 +24,14 @@ class PracticeFilter {
   /// Only the questions the user imported.
   final bool onlyMine;
 
+  /// Only the questions made for this job offer.
+  final String? jobId;
+
   List<Question> apply(QuestionBank bank) {
     return bank
         .filter(languages: languages, category: category)
         .where((q) => !onlyMine || PersonalQuestions.isPersonal(q.id))
+        .where((q) => jobId == null || q.tags.contains(Job.tagFor(jobId!)))
         .toList();
   }
 }

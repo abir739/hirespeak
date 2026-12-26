@@ -60,6 +60,26 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('Prepare for a job offer', style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    const Text('Paste an offer and practise the questions its interviewer would likely ask.'),
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed: () => context.push('/jobs'),
+                      icon: const Icon(Icons.work_outline),
+                      label: const Text('My job offers'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text('Question of the day', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(daily.question.text, style: Theme.of(context).textTheme.titleLarge),

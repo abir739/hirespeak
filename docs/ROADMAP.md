@@ -40,7 +40,7 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 - [x] A rewritten version of your own answer, at C1 level rather than native-perfect, with placeholders instead of invented details
 - [x] Free tier only (Gemini through Firebase AI Logic on the Spark plan), behind an interface so the provider can change; `-latest` model aliases with a fallback
 - [x] Only text is sent, after a one-time consent on the device that explains the free tier's terms (Google may use the content)
-- Paste a job description to get questions tailored to it and to your personal questions
+- [x] Paste a job description to get questions tailored to it and to your background, with example answers that use placeholders instead of invented facts
 - Sync AI reviews between devices (new Firestore rules)
 - An eval suite: labelled answers, checked offline on every PR and against the real model weekly
 - A phrasebook of corrected sentences, reviewed with spaced repetition (FSRS)
@@ -70,6 +70,8 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 - AI reviews are saved on the device that asked for them; they don't sync yet.
 - The free Gemini quota is small (Google shows the live limits per model in AI Studio) and can change without notice.
 - The AI coach only works on devices whose App Check debug token is registered in the Firebase console. Play Integrity would let any install use it, but it needs a paid Play Console account.
+- Job offers are saved on the device that made them. Their questions sync as your own questions, but another device doesn't list them under the job.
+- Example answers for a job are a starting point: the model sometimes adds a claim that isn't in your background, so read them before learning them.
 - Deleting your practice history on one device does not remove sessions that another device recorded but has not synced yet.
 - The web build has no Firebase configuration yet, so it keeps data in the browser only.
 - whisper_ggml bundles a minimal FFmpeg build, which makes the APK noticeably larger. Per-ABI APKs (`flutter build apk --split-per-abi`) keep each download smaller.

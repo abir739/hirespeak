@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../core/speech/speech_metrics.dart';
+import '../models/job.dart';
 import '../models/question.dart';
 import '../models/session_result.dart';
 import '../models/stored_user_question.dart';
@@ -100,7 +101,19 @@ class CoachReviews extends Table {
   Set<Column<Object>> get primaryKey => {sessionId};
 }
 
-@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions, Recordings, CoachReviews])
+/// Job offers the user prepares for, as `Job.toJson()`. Local only for now;
+/// their questions are user questions, so those sync.
+@DataClassName('JobRow')
+class Jobs extends Table {
+  TextColumn get id => text()();
+  TextColumn get json => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Sessions, KeyValues, UserQuestions, Recordings, CoachReviews, Jobs])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
 
@@ -108,6 +121,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// Device-only: never read by sync.
   static const _aiConsentKey = 'aiConsent';
+
+  /// Device-only: what the user wrote about themselves for the AI.
+  static const _aiBackgroundKey = 'aiBackground';
 
   static QueryExecutor _openDefault() {
     return driftDatabase(
@@ -120,7 +136,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +147,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(recordings);
           }
           if (from < 4) await m.createTable(coachReviews);
+          if (from < 5) await m.createTable(jobs);
         },
       );
 
@@ -314,6 +331,62 @@ class AppDatabase extends _$AppDatabase {
     return into(keyValues).insertOnConflictUpdate(
       KeyValuesCompanion.insert(key: _aiConsentKey, value: '$accepted', updatedAtMs: nowMs),
     );
+  }
+
+  /// What the user wrote about their background for the AI, or ''.
+  Stream<String> watchAiBackground() {
+    final query = select(keyValues)..where((kv) => kv.key.equals(_aiBackgroundKey));
+    return query.watchSingleOrNull().map((row) => row?.value ?? '');
+  }
+
+  Future<String> readAiBackground() async {
+    final query = select(keyValues)..where((kv) => kv.key.equals(_aiBackgroundKey));
+    return (await query.getSingleOrNull())?.value ?? '';
+  }
+
+  Future<void> writeAiBackground(String background, {required int nowMs}) {
+    return into(keyValues).insertOnConflictUpdate(
+      KeyValuesCompanion.insert(key: _aiBackgroundKey, value: background, updatedAtMs: nowMs),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Jobs
+
+  /// Newest first.
+  Stream<List<Job>> watchJobs() {
+    final query = select(jobs)..orderBy([(j) => OrderingTerm.desc(j.createdAtMs)]);
+    return query.map((row) => Job.fromJson(_decodeJson(row.json))).watch();
+  }
+
+  /// Saves a job and its questions together.
+  Future<void> saveJob(Job job, List<Question> questions, {required int nowMs}) {
+    return transaction(() async {
+      await into(jobs).insertOnConflictUpdate(
+        JobsCompanion.insert(id: job.id, json: jsonEncode(job.toJson()), createdAtMs: job.createdAtMs),
+      );
+      await upsertUserQuestions(questions, nowMs: nowMs);
+    });
+  }
+
+  /// Deletes a job, and its questions on every device. Past sessions stay.
+  Future<void> deleteJob(String jobId, {required int nowMs}) {
+    final prefix = Job.questionIdPrefix(jobId);
+    return transaction(() async {
+      await (delete(jobs)..where((j) => j.id.equals(jobId))).go();
+      // Filtered in Dart: "_" in the prefix is a wildcard for LIKE.
+      final ids = [
+        for (final row in await (select(userQuestions)..where((q) => q.deleted.equals(false))).get())
+          if (row.id.startsWith(prefix)) row.id,
+      ];
+      await (update(userQuestions)..where((q) => q.id.isIn(ids))).write(
+        UserQuestionsCompanion(
+          deleted: const Value(true),
+          updatedAtMs: Value(nowMs),
+          syncedAtMs: const Value(null),
+        ),
+      );
+    });
   }
 
   // ---------------------------------------------------------------------------

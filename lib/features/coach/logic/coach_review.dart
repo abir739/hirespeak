@@ -1,5 +1,7 @@
 import '../../../core/text/text_normalizer.dart';
 
+import 'model_json.dart';
+
 /// How well one STAR part (Situation, Task, Action, Result) is covered.
 enum StarLevel {
   clear,
@@ -29,7 +31,7 @@ class StarCheck {
       {'situation': situation.name, 'task': task.name, 'action': action.name, 'result': result.name};
 
   static StarCheck fromJson(Object? raw) {
-    final json = _map(raw, 'star');
+    final json = jsonObject(raw, 'star');
     return StarCheck(
       situation: StarLevel.fromName(json['situation']),
       task: StarLevel.fromName(json['task']),
@@ -79,11 +81,11 @@ class LanguageCorrection {
       {'original': original, 'corrected': corrected, 'explanation': explanation, 'kind': kind.name};
 
   static LanguageCorrection fromJson(Object? raw) {
-    final json = _map(raw, 'correction');
+    final json = jsonObject(raw, 'correction');
     return LanguageCorrection(
-      original: _text(json['original'], 'original', max: 300),
-      corrected: _text(json['corrected'], 'corrected', max: 300),
-      explanation: _text(json['explanation'], 'explanation', max: 400),
+      original: jsonText(json['original'], 'original', max: 300),
+      corrected: jsonText(json['corrected'], 'corrected', max: 300),
+      explanation: jsonText(json['explanation'], 'explanation', max: 400),
       kind: CorrectionKind.fromName(json['kind']),
     );
   }
@@ -135,48 +137,29 @@ class CoachReview {
   /// Corrections whose original words are not in the transcript are dropped:
   /// the model must not correct something the user never said.
   static CoachReview fromModel(Object? raw, {required String transcript}) {
-    return _parse(_map(raw, 'review'), transcript: transcript);
+    return _parse(jsonObject(raw, 'review'), transcript: transcript);
   }
 
   static CoachReview _parse(Map<String, Object?> json, {required String? transcript}) {
-    final corrections = _list(json['corrections'], 'corrections', max: maxCorrections)
+    final corrections = jsonList(json['corrections'], 'corrections', max: maxCorrections)
         .map(LanguageCorrection.fromJson)
         .where((c) => TextNormalizer.normalize(c.original) != TextNormalizer.normalize(c.corrected))
         .toList();
 
     final normalizedTranscript = transcript == null ? null : TextNormalizer.normalize(transcript);
     return CoachReview(
-      summary: _text(json['summary'], 'summary', max: 600),
+      summary: jsonText(json['summary'], 'summary', max: 600),
       star: json['star'] == null ? null : StarCheck.fromJson(json['star']),
       strengths: _strings(json['strengths'], 'strengths'),
       improvements: _strings(json['improvements'], 'improvements'),
       corrections: normalizedTranscript == null
           ? corrections
           : corrections.where((c) => normalizedTranscript.contains(TextNormalizer.normalize(c.original))).toList(),
-      improvedAnswer: _text(json['improvedAnswer'], 'improvedAnswer', max: 4000),
+      improvedAnswer: jsonText(json['improvedAnswer'], 'improvedAnswer', max: 4000),
     );
   }
 
   static List<String> _strings(Object? raw, String field) {
-    return [for (final item in _list(raw, field, max: maxListItems)) _text(item, field, max: 300)];
+    return [for (final item in jsonList(raw, field, max: maxListItems)) jsonText(item, field, max: 300)];
   }
-}
-
-Map<String, Object?> _map(Object? raw, String field) {
-  if (raw is! Map) throw FormatException('"$field" must be an object');
-  return raw.cast<String, Object?>();
-}
-
-List<Object?> _list(Object? raw, String field, {required int max}) {
-  if (raw is! List) throw FormatException('"$field" must be a list');
-  // A few extra items are trimmed rather than rejected; a flood is a bad answer.
-  if (raw.length > max * 2) throw FormatException('"$field" has ${raw.length} items');
-  return raw.take(max).toList();
-}
-
-String _text(Object? raw, String field, {required int max}) {
-  if (raw is! String || raw.trim().isEmpty) throw FormatException('"$field" must be a non-empty string');
-  final text = raw.trim();
-  if (text.length > max) throw FormatException('"$field" is longer than $max characters');
-  return text;
 }

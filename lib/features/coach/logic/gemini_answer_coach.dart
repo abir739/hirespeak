@@ -11,33 +11,36 @@ import 'answer_coach.dart';
 /// Override with `--dart-define=COACH_MODELS=model-a,model-b`.
 const coachModels = String.fromEnvironment('COACH_MODELS', defaultValue: 'gemini-flash-lite-latest,gemini-flash-latest');
 
-/// The coach on the Gemini Developer API through Firebase AI Logic, which
-/// works on the free Spark plan: no API key in the app, no billing account.
-/// Every call carries an App Check token once App Check is activated
-/// (see `appCheckDebugToken`).
-AnswerCoach geminiAnswerCoach() {
+/// Calls to the Gemini Developer API through Firebase AI Logic, which works
+/// on the free Spark plan: no API key in the app, no billing account. Every
+/// call carries an App Check token once App Check is activated (see
+/// `appCheckDebugToken`).
+GenerateJson geminiGenerate() {
   final ai = FirebaseAI.googleAI();
-  return ModelChainCoach(
-    models: coachModels.split(',').map((m) => m.trim()).where((m) => m.isNotEmpty).toList(),
-    generate: ({required model, required systemInstruction, required userContent, required schema}) async {
-      final generative = ai.generativeModel(
-        model: model,
-        systemInstruction: Content.system(systemInstruction),
-        generationConfig: GenerationConfig(
-          responseMimeType: 'application/json',
-          responseJsonSchema: schema,
-          temperature: 0.3,
-        ),
-      );
-      try {
-        final response = await generative.generateContent([Content.text(userContent)]);
-        return response.text;
-      } on Exception catch (e) {
-        throw modelCallFailure(e);
-      }
-    },
-  );
+  return ({required model, required systemInstruction, required userContent, required schema}) async {
+    final generative = ai.generativeModel(
+      model: model,
+      systemInstruction: Content.system(systemInstruction),
+      generationConfig: GenerationConfig(
+        responseMimeType: 'application/json',
+        responseJsonSchema: schema,
+        temperature: 0.3,
+      ),
+    );
+    try {
+      final response = await generative.generateContent([Content.text(userContent)]);
+      return response.text;
+    } on Exception catch (e) {
+      throw modelCallFailure(e);
+    }
+  };
 }
+
+/// [coachModels], split.
+List<String> get coachModelList => coachModels.split(',').map((m) => m.trim()).where((m) => m.isNotEmpty).toList();
+
+/// The coach on Gemini.
+AnswerCoach geminiAnswerCoach() => ModelChainCoach(models: coachModelList, generate: geminiGenerate());
 
 /// How a failed Gemini call should be handled by [ModelChainCoach].
 @visibleForTesting

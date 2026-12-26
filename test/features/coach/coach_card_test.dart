@@ -82,7 +82,7 @@ void main() {
     await show(tester, withCoach: coach);
 
     await tapAndWait(tester, 'Get AI feedback');
-    expect(find.text('Send your answer to the AI?'), findsOneWidget);
+    expect(find.text('Send text to the AI?'), findsOneWidget);
     await tapAndWait(tester, 'Send');
 
     expect(coach.requests.single.transcript, answered.transcript);
@@ -117,7 +117,7 @@ void main() {
 
     await tapAndWait(tester, 'Get AI feedback');
 
-    expect(find.text('Send your answer to the AI?'), findsNothing);
+    expect(find.text('Send text to the AI?'), findsNothing);
     expect(find.textContaining('free AI limit for today is used up'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });

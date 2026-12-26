@@ -30,8 +30,9 @@ It is built for one person, runs on **Android and the web**, and uses **free ser
 - **No account needed.** Everything works on the device from the first launch. An optional email and password account (Firebase Auth), from Profile or onboarding, syncs sessions, settings and your own questions between devices; what you practised before signing in is uploaded. The web build currently runs without Firebase and keeps data in the browser.
 
 - **AI coach** (Android, on demand): a summary, the STAR structure of behavioural answers, what worked and what to improve, language corrections with a short explanation, and a better version of your own answer at C1 level. Only the text of the answer is sent, after you accept it once on the device. The review is saved with the session.
+- **Questions for a job offer** (Android): paste an offer and get 8 questions its interviewer would likely ask (HR, behavioural, technical and one about your CV), in English or French, with what each question tests and an example answer. Add a few lines about your experience and the example answers use it; anything they can't know stays a `[placeholder]`. The questions are saved as your own questions, so they sync, get scored and can be reviewed by the AI coach.
 
-Not built yet (see the roadmap): questions from a job description, pronunciation practice, voice mock interviews.
+Not built yet (see the roadmap): pronunciation practice, voice mock interviews.
 
 ---
 
