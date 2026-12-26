@@ -38,7 +38,7 @@ final class CoachQuotaExceeded extends CoachException {
 
 /// The AI service can't be reached or isn't set up.
 final class CoachUnavailable extends CoachException {
-  const CoachUnavailable([super.message = 'The AI coach is not available right now. Please try again later.']);
+  const CoachUnavailable([super.message = 'The AI is not available right now. Please try again later.']);
 }
 
 /// The models answered, but never with a valid review.
@@ -77,33 +77,38 @@ typedef GenerateJson = Future<String?> Function({
   required Map<String, Object?> schema,
 });
 
-/// Tries [models] in order until one returns a valid review.
+/// Tries [models] in order until one returns a valid answer.
 ///
 /// A model is skipped when its quota is used up or it fails for a temporary
 /// reason; a model whose answer doesn't validate gets one more try first.
-class ModelChainCoach implements AnswerCoach {
-  ModelChainCoach({required this.models, required this.generate, this.timeout = const Duration(seconds: 45)})
+class ModelChain {
+  ModelChain({required this.models, required this.generate, this.timeout = const Duration(seconds: 45)})
       : assert(models.isNotEmpty);
 
   final List<String> models;
   final GenerateJson generate;
   final Duration timeout;
 
-  @override
-  Future<CoachResult> review(CoachRequest request) async {
-    final system = CoachPrompt.systemInstruction(request.question.language);
-    final user = CoachPrompt.userContent(request);
-    final schema = CoachPrompt.responseSchema(withStar: request.wantsStar);
-
+  /// Returns the parsed answer and the model that wrote it. [parse] gets the
+  /// decoded JSON and throws [FormatException] when it is not valid.
+  Future<(T, String)> run<T>({
+    required String systemInstruction,
+    required String userContent,
+    required Map<String, Object?> schema,
+    required T Function(Object? json) parse,
+  }) async {
     var sawBadAnswer = false;
     var sawOutage = false;
     for (final model in models) {
       for (var attempt = 0; attempt < 2; attempt++) {
         try {
-          final text = await generate(model: model, systemInstruction: system, userContent: user, schema: schema)
-              .timeout(timeout);
-          final review = CoachReview.fromModel(jsonDecode(text ?? ''), transcript: request.transcript);
-          return CoachResult(review, model: model);
+          final text = await generate(
+            model: model,
+            systemInstruction: systemInstruction,
+            userContent: userContent,
+            schema: schema,
+          ).timeout(timeout);
+          return (parse(jsonDecode(text ?? '')), model);
         } on FormatException {
           sawBadAnswer = true;
           continue; // one more try with the same model
@@ -111,7 +116,7 @@ class ModelChainCoach implements AnswerCoach {
           sawOutage = true;
         } on ModelCallException catch (e) {
           if (e.failure == ModelFailure.fatal) {
-            throw CoachUnavailable('The AI coach is not set up for this app or device. ${e.detail}'.trim());
+            throw CoachUnavailable('The AI is not set up for this app or device. ${e.detail}'.trim());
           }
           if (e.failure == ModelFailure.transient) sawOutage = true;
         }
@@ -121,5 +126,27 @@ class ModelChainCoach implements AnswerCoach {
     if (sawBadAnswer) throw const CoachBadAnswer();
     if (sawOutage) throw const CoachUnavailable();
     throw const CoachQuotaExceeded();
+  }
+}
+
+/// The coach on a [ModelChain].
+class ModelChainCoach implements AnswerCoach {
+  ModelChainCoach({
+    required List<String> models,
+    required GenerateJson generate,
+    Duration timeout = const Duration(seconds: 45),
+  }) : _chain = ModelChain(models: models, generate: generate, timeout: timeout);
+
+  final ModelChain _chain;
+
+  @override
+  Future<CoachResult> review(CoachRequest request) async {
+    final (review, model) = await _chain.run(
+      systemInstruction: CoachPrompt.systemInstruction(request.question.language),
+      userContent: CoachPrompt.userContent(request),
+      schema: CoachPrompt.responseSchema(withStar: request.wantsStar),
+      parse: (json) => CoachReview.fromModel(json, transcript: request.transcript),
+    );
+    return CoachResult(review, model: model);
   }
 }

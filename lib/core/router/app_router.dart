@@ -7,6 +7,9 @@ import '../../data/data_providers.dart';
 import '../../features/auth/ui/login_screen.dart';
 import '../../features/auth/ui/register_screen.dart';
 import '../../features/home/ui/home_screen.dart';
+import '../../features/jobs/ui/job_screen.dart';
+import '../../features/jobs/ui/jobs_screen.dart';
+import '../../features/jobs/ui/new_job_screen.dart';
 import '../../features/library/ui/library_screen.dart';
 import '../../features/onboarding/ui/onboarding_screen.dart';
 import '../../features/practice/ui/feedback_screen.dart';
@@ -78,6 +81,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/practice/feedback/:sessionId',
             builder: (context, state) => FeedbackScreen(sessionId: state.pathParameters['sessionId']!),
+          ),
+          GoRoute(
+            path: '/jobs',
+            builder: (context, state) => const JobsScreen(),
+          ),
+          GoRoute(
+            path: '/jobs/new',
+            builder: (context, state) => const NewJobScreen(),
+          ),
+          GoRoute(
+            path: '/jobs/:jobId',
+            builder: (context, state) => JobScreen(jobId: state.pathParameters['jobId']!),
           ),
           GoRoute(
             path: '/library',

@@ -61,6 +61,7 @@ void main() {
     expect(find.text('Languages to practise'), findsNothing);
     // Home shows the daily question; with no French question in this bank
     // it falls back to the English one instead of showing nothing.
+    await tester.scrollUntilVisible(find.text('Tell me about yourself.'), 200);
     expect(find.text('Tell me about yourself.'), findsOneWidget);
   });
 }

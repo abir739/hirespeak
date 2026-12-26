@@ -61,10 +61,6 @@ class CoachRequestController extends Notifier<CoachRequestState> {
   @override
   CoachRequestState build() => const CoachRequestState();
 
-  Future<void> acceptAiUse() async {
-    await ref.read(appDatabaseProvider).writeAiConsent(true, nowMs: DateTime.now().millisecondsSinceEpoch);
-  }
-
   Future<void> request({required SessionResult session, required Question question}) async {
     if (state.loading) return;
     final coach = ref.read(answerCoachProvider);

@@ -7,6 +7,7 @@ import '../../../data/models/question.dart';
 import '../../../data/models/session_result.dart';
 import '../logic/coach_providers.dart';
 import '../logic/coach_review.dart';
+import 'ai_consent.dart';
 
 /// AI feedback on one answer: asked for on demand, then saved.
 class CoachCard extends ConsumerWidget {
@@ -88,35 +89,8 @@ class _AskCoach extends ConsumerWidget {
 
   Future<void> _ask(BuildContext context, WidgetRef ref) async {
     final controller = ref.read(coachRequestProvider(session.sessionId).notifier);
-    final consented = await ref.read(aiConsentProvider.future);
-    if (!context.mounted) return;
-    if (!consented) {
-      final accepted = await showDialog<bool>(context: context, builder: (_) => const _ConsentDialog());
-      if (accepted != true) return;
-      await controller.acceptAiUse();
-    }
+    if (!await ensureAiConsent(context, ref)) return;
     await controller.request(session: session, question: question);
-  }
-}
-
-class _ConsentDialog extends StatelessWidget {
-  const _ConsentDialog();
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Send your answer to the AI?'),
-      content: const Text(
-        'The text of your answer is sent to Google Gemini through Firebase. Your audio never leaves the device.\n\n'
-        'This uses the free tier, where Google may use what you send to improve its products, and people may '
-        'review it. Leave out anything private, such as names or figures you cannot share.\n\n'
-        'You are asked once on this device.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Send')),
-      ],
-    );
   }
 }
 
