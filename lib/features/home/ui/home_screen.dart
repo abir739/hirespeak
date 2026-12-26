@@ -40,6 +40,26 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('Practise freely', style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    const Text('Answer questions one after another, for as long as you like.'),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () => context.go('/practice'),
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Start practising'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text('Question of the day', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text(daily.question.text, style: Theme.of(context).textTheme.titleLarge),
