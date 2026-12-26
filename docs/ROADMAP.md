@@ -65,7 +65,6 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 ## Known limitations
 
 - Deleting your practice history on one device does not remove sessions that another device recorded but has not synced yet.
-- The Android application id is still `com.example.hirespeak`. Changing it means registering a new Android app in Firebase.
 - The web build has no Firebase configuration yet, so it keeps data in the browser only.
 - whisper_ggml bundles a minimal FFmpeg build, which makes the APK noticeably larger. Per-ABI APKs (`flutter build apk --split-per-abi`) keep each download smaller.
 - Whisper base can mishear accented speech or technical terms; that's why the transcript is editable. A larger model (small, 488 MB) is more accurate but slower on a phone.

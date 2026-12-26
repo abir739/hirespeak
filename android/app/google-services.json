@@ -33,6 +33,35 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:218537082522:android:0b3628c4a34b3abc996923",
+        "android_client_info": {
+          "package_name": "io.github.abir739.hirespeak"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "218537082522-ue3q0cif4rkrmdd1csq74at77qdigfo9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFCXnd_rrPSIL1wUR2z-6dhNBG-Krq47c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "218537082522-ue3q0cif4rkrmdd1csq74at77qdigfo9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
