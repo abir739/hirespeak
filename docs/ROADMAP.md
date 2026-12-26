@@ -32,6 +32,7 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 - [x] Metrics sync with the session; audio stays on the device (newest 30 kept)
 - [x] Practice history screen with transcript and metrics
 - [x] Language-aware tests for every metric
+- [x] Free practice: unlimited questions in a row, filtered by language, category or your own questions; unanswered and weakest questions first
 
 ## Milestone 3: AI coach
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../data/data_providers.dart';
 import '../../practice/logic/question_bank_provider.dart';
+import '../logic/practice_run.dart';
 import '../logic/sessions_provider.dart';
 import 'widgets/answer_player.dart';
 import 'widgets/delivery_card.dart';
@@ -17,6 +18,7 @@ class FeedbackScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncSession = ref.watch(sessionByIdProvider(sessionId));
+    final run = ref.watch(practiceRunProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Feedback')),
@@ -146,25 +148,28 @@ class FeedbackScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        onPressed: () => context.go('/practice/session/${q.id}'),
-                        icon: const Icon(Icons.replay),
-                        label: const Text('Retry'),
+                if (run != null && run.currentQuestionId == q.id)
+                  _RunButtons(questionId: q.id, answered: run.answeredCount + 1)
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => context.go('/practice/session/${q.id}'),
+                          icon: const Icon(Icons.replay),
+                          label: const Text('Retry'),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => context.go('/home'),
-                        icon: const Icon(Icons.home),
-                        label: const Text('Back to Home'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => context.go('/home'),
+                          icon: const Icon(Icons.home),
+                          label: const Text('Back to Home'),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
               ],
             ),
           );
@@ -174,3 +179,68 @@ class FeedbackScreen extends ConsumerWidget {
   }
 }
 
+
+/// Buttons shown while a free practice is in progress.
+class _RunButtons extends ConsumerStatefulWidget {
+  const _RunButtons({required this.questionId, required this.answered});
+
+  final String questionId;
+
+  /// Questions answered in this practice, including this one.
+  final int answered;
+
+  @override
+  ConsumerState<_RunButtons> createState() => _RunButtonsState();
+}
+
+class _RunButtonsState extends ConsumerState<_RunButtons> {
+  bool _loading = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final answered = widget.answered == 1 ? '1 question' : '${widget.answered} questions';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('$answered answered in this practice.', style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: _loading ? null : _next,
+          icon: const Icon(Icons.skip_next),
+          label: const Text('Next question'),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: () => context.go('/practice/session/${widget.questionId}'),
+                icon: const Icon(Icons.replay),
+                label: const Text('Retry'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  ref.read(practiceRunProvider.notifier).stop();
+                  context.go('/home');
+                },
+                icon: const Icon(Icons.flag_outlined),
+                label: const Text('Finish'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _next() async {
+    setState(() => _loading = true);
+    final id = await ref.read(practiceRunProvider.notifier).next();
+    if (!mounted) return;
+    setState(() => _loading = false);
+    context.go(id == null ? '/practice' : '/practice/session/$id');
+  }
+}

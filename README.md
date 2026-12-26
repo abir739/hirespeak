@@ -14,6 +14,7 @@ It is built for one person, runs on **Android and the web**, and uses **free ser
 
 - **Bilingual question bank**: 25 English and 21 French questions across HR, behavioural, technical and CV deep-dive categories. The French set follows interview conventions in France (vouvoiement, salary expectations, typical questions).
 - **"What they are really testing"** shown with each question.
+- **Free practice, with no time limit**: choose the language, a category or only your own questions, then answer one question after another until you stop. Questions you have never answered come first, then your weakest ones, and none repeats until you have answered them all.
 - **Record your answer, then fix the transcript**: a timer shows the 45-second to 2-minute target while you speak.
   - **Android**: the answer is recorded and transcribed **on the phone** with Whisper (base model, 148 MB, downloaded once from the Profile screen). Audio never leaves the device.
   - **Web**: the browser shows live captions while you speak (in Chrome, the browser sends the audio to Google's speech service), and the recording can be replayed until you close the tab.
