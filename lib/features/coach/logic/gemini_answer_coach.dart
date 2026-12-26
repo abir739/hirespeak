@@ -1,4 +1,6 @@
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 import 'answer_coach.dart';
 
@@ -11,6 +13,8 @@ const coachModels = String.fromEnvironment('COACH_MODELS', defaultValue: 'gemini
 
 /// The coach on the Gemini Developer API through Firebase AI Logic, which
 /// works on the free Spark plan: no API key in the app, no billing account.
+/// Every call carries an App Check token once App Check is activated
+/// (see `appCheckDebugToken`).
 AnswerCoach geminiAnswerCoach() {
   final ai = FirebaseAI.googleAI();
   return ModelChainCoach(
@@ -28,21 +32,28 @@ AnswerCoach geminiAnswerCoach() {
       try {
         final response = await generative.generateContent([Content.text(userContent)]);
         return response.text;
-      } on QuotaExceeded catch (e) {
-        throw ModelCallException(ModelFailure.quota, e.message);
-      } on InvalidApiKey catch (e) {
-        throw ModelCallException(ModelFailure.fatal, e.message);
-      } on ServiceApiNotEnabled catch (e) {
-        throw ModelCallException(ModelFailure.fatal, e.message);
-      } on UnsupportedUserLocation catch (e) {
-        throw ModelCallException(ModelFailure.fatal, e.message);
-      } on FirebaseAIException catch (e) {
-        // Server errors, overload, or a model name that no longer exists.
-        throw ModelCallException(ModelFailure.transient, e.message);
       } on Exception catch (e) {
-        // SDK errors and network errors, such as no connection.
-        throw ModelCallException(ModelFailure.transient, e.toString());
+        throw modelCallFailure(e);
       }
     },
   );
 }
+
+/// How a failed Gemini call should be handled by [ModelChainCoach].
+@visibleForTesting
+ModelCallException modelCallFailure(Exception e) => switch (e) {
+      QuotaExceeded() => ModelCallException(ModelFailure.quota, e.message),
+      InvalidApiKey() || ServiceApiNotEnabled() || UnsupportedUserLocation() =>
+        ModelCallException(ModelFailure.fatal, (e as FirebaseAIException).message),
+      // App Check refused this device: its debug token isn't registered.
+      FirebaseException(plugin: 'firebase_app_check') => const ModelCallException(ModelFailure.fatal, appCheckRefused),
+      FirebaseAIException(:final message) when message.contains('App Check') =>
+        const ModelCallException(ModelFailure.fatal, appCheckRefused),
+      // Server errors, overload, or a model name that no longer exists.
+      FirebaseAIException(:final message) => ModelCallException(ModelFailure.transient, message),
+      // SDK and network errors, such as no connection.
+      _ => ModelCallException(ModelFailure.transient, e.toString()),
+    };
+
+const appCheckRefused = 'App Check did not accept this device. '
+    'Register its debug token in the Firebase console (App Check > Apps > Manage debug tokens).';

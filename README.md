@@ -101,6 +101,17 @@ To enable Firebase on the web build, run `flutterfire configure` for the web pla
 
 The AI coach needs **Firebase AI Logic** with the **Gemini Developer API** enabled in the Firebase console (AI Logic > Get started). It works on the Spark plan; don't link a billing account, or usage becomes paid. To use other models, build with `--dart-define=COACH_MODELS=model-a,model-b`.
 
+Firebase also requires **App Check** for every AI Logic call. Its Android production provider (Play Integrity) is set up through the Google Play Console, which has a fee, so HireSpeak uses the App Check debug provider as a list of allowed devices instead:
+
+1. Create `app_check.local.json` at the project root (git ignores it) with a random UUID:
+   ```json
+   { "APP_CHECK_DEBUG_TOKEN": "<a random UUID>" }
+   ```
+2. In the Firebase console, open App Check > Apps, then the Android app's menu > Manage debug tokens, and add the same value.
+3. Build or run with the file: `flutter run --dart-define-from-file=app_check.local.json`.
+
+A build made without the file works fully, except that the AI coach says it isn't available. Never publish an APK built with the file, since the token can be read from it; if a token leaks, delete it in the console and make a new one.
+
 ---
 
 ## Personal questions

@@ -111,10 +111,7 @@ class ModelChainCoach implements AnswerCoach {
           sawOutage = true;
         } on ModelCallException catch (e) {
           if (e.failure == ModelFailure.fatal) {
-            throw CoachUnavailable(
-              'The AI coach is not set up correctly. Check that the Gemini Developer API is enabled '
-              'for Firebase AI Logic. ${e.detail}'.trim(),
-            );
+            throw CoachUnavailable('The AI coach is not set up for this app or device. ${e.detail}'.trim());
           }
           if (e.failure == ModelFailure.transient) sawOutage = true;
         }

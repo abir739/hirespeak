@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
+import '../../../core/services/firebase/firebase_init.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/models/question.dart';
 import '../../../data/models/session_result.dart';
@@ -11,9 +12,10 @@ import 'coach_prompt.dart';
 import 'coach_review.dart';
 import 'gemini_answer_coach.dart';
 
-/// The AI coach, or null when Firebase isn't configured on this platform.
+/// The AI coach, or null when this build can't call it: Firebase isn't
+/// configured on this platform, or the build has no App Check secret.
 final answerCoachProvider = Provider<AnswerCoach?>((ref) {
-  if (!ref.watch(firebaseReadyProvider)) return null;
+  if (!ref.watch(firebaseReadyProvider) || !FirebaseInit.appCheckActive) return null;
   return geminiAnswerCoach();
 });
 

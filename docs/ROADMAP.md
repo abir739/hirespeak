@@ -69,6 +69,7 @@ Each milestone ends with an app that is usable on its own. There are no deadline
 
 - AI reviews are saved on the device that asked for them; they don't sync yet.
 - The free Gemini quota is small (Google shows the live limits per model in AI Studio) and can change without notice.
+- The AI coach only works on devices whose App Check debug token is registered in the Firebase console. Play Integrity would let any install use it, but it needs a paid Play Console account.
 - Deleting your practice history on one device does not remove sessions that another device recorded but has not synced yet.
 - The web build has no Firebase configuration yet, so it keeps data in the browser only.
 - whisper_ggml bundles a minimal FFmpeg build, which makes the APK noticeably larger. Per-ABI APKs (`flutter build apk --split-per-abi`) keep each download smaller.
