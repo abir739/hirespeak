@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.example.hirespeak"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // whisper_ggml needs NDK 29; record_android needs 27. NDKs are backward
+    // compatible, so the newest one builds both.
+    ndkVersion = "29.0.13113456"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
