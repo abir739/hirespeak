@@ -27,7 +27,7 @@ It is built for one person, runs on **Android and the web**, and uses **free ser
 - **Personal questions**: import your own questions and answers (for example, based on your CV) from a JSON file kept outside the repository.
 - **Progress**: streak, XP, level and weak areas, all calculated from your session history.
 - **Local-first storage** (SQLite through Drift) on Android and in the browser, with **sync between devices** through Firestore when signed in.
-- **Email and password sign-in** (Firebase Auth). Required on Android; the web build currently runs without Firebase and keeps data in the browser.
+- **No account needed.** Everything works on the device from the first launch. An optional email and password account (Firebase Auth), from Profile or onboarding, syncs sessions, settings and your own questions between devices; what you practised before signing in is uploaded. The web build currently runs without Firebase and keeps data in the browser.
 
 - **AI coach** (Android, on demand): a summary, the STAR structure of behavioural answers, what worked and what to improve, language corrections with a short explanation, and a better version of your own answer at C1 level. Only the text of the answer is sent, after you accept it once on the device. The review is saved with the session.
 
@@ -77,7 +77,7 @@ Requires Flutter 3.41.
 ```bash
 flutter pub get
 flutter run -d chrome        # web, local-only
-flutter run -d <android-id>  # Android, with Firebase sign-in and sync
+flutter run -d <android-id>  # Android, with optional sign-in and sync
 flutter test
 ```
 

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
 import '../../../core/widgets/language_selector.dart';
@@ -89,11 +90,49 @@ class ProfileScreen extends ConsumerWidget {
                       icon: const Icon(Icons.delete_outline),
                       label: const Text('Delete practice history'),
                     ),
-                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+            ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Sync across devices', style: Theme.of(context).textTheme.titleMedium),
                     const _SyncStatusTile(),
-                    if (firebaseReady && authUser != null) ...[
+                    if (!firebaseReady)
+                      Text(
+                        'Sync is not available in this version of the app.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      )
+                    else if (authUser == null) ...[
+                      Text(
+                        'Optional. With an account, your sessions, settings and questions '
+                        'follow you to your other devices.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                       const SizedBox(height: 12),
-                      FilledButton.icon(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: () => context.push('/auth/login'),
+                            icon: const Icon(Icons.login),
+                            label: const Text('Sign in'),
+                          ),
+                          OutlinedButton(
+                            onPressed: () => context.push('/auth/register'),
+                            child: const Text('Create account'),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      if (authUser.email != null) Text('Signed in as ${authUser.email}'),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
                         onPressed: () => FirebaseAuth.instance.signOut(),
                         icon: const Icon(Icons.logout),
                         label: const Text('Sign out'),
@@ -139,7 +178,7 @@ class _SyncStatusTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sync = ref.watch(syncControllerProvider);
     final (icon, text) = switch (sync.status) {
-      SyncStatus.offline => (Icons.phone_android, 'Saved on this device only. Sign in to sync.'),
+      SyncStatus.offline => (Icons.phone_android, 'Saved on this device only.'),
       SyncStatus.syncing => (Icons.sync, 'Syncing…'),
       SyncStatus.idle => (
           Icons.cloud_done_outlined,
