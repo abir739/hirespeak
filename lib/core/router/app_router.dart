@@ -17,53 +17,44 @@ import '../../features/progress/ui/history_screen.dart';
 import '../../features/progress/ui/progress_screen.dart';
 import '../../features/shell/ui/app_shell.dart';
 
+/// Where the app sends [location], or null to stay.
+///
+/// Signing in is optional: it only turns on sync between devices, so the
+/// sign-in screens are opened from Profile or onboarding, never forced.
+@visibleForTesting
+String? appRedirect({required String location, required bool firebaseReady, required bool? onboardingCompleted}) {
+  final isAuthRoute = location == '/auth/login' || location == '/auth/register';
+  // Without Firebase (the web build for now), there is no account to use.
+  if (isAuthRoute) return firebaseReady ? null : '/home';
+
+  if (onboardingCompleted == null) return null; // settings still loading
+  final isOnboarding = location == '/onboarding';
+  if (!onboardingCompleted && !isOnboarding) return '/onboarding';
+  if (onboardingCompleted && isOnboarding) return '/home';
+  return null;
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final firebaseReady = ref.watch(firebaseReadyProvider);
-  final authUser = ref.watch(authUserStreamProvider);
   // Only the onboarding flag matters here: watching all settings would
   // rebuild the router, and reset navigation, on every settings change.
   final completed = ref.watch(settingsProvider.select((s) => s.value?.onboardingCompleted));
 
   return GoRouter(
     initialLocation: '/home',
-    redirect: (context, state) {
-      final authResolved = authUser.maybeWhen(
-        data: (v) => v,
-        orElse: () => null,
-      );
-
-      final loc = state.uri.path;
-      final isAuthRoute = loc == '/auth/login' || loc == '/auth/register';
-      final isOnboarding = loc == '/onboarding';
-
-      // Auth gating only when Firebase is configured.
-      if (firebaseReady) {
-        if (authUser.isLoading) return null;
-        final isLoggedIn = authResolved != null;
-        if (!isLoggedIn && !isAuthRoute) return '/auth/login';
-        if (isLoggedIn && isAuthRoute) {
-          if (completed == null) return null;
-          return completed ? '/home' : '/onboarding';
-        }
-      } else if (isAuthRoute) {
-        // If Firebase is not configured, auth screens are not usable.
-        return '/onboarding';
-      }
-
-      if (completed == null) return null; // still loading onboarding state
-
-      if (!completed && !isOnboarding) return '/onboarding';
-      if (completed && isOnboarding) return '/home';
-      return null;
-    },
+    redirect: (context, state) => appRedirect(
+      location: state.uri.path,
+      firebaseReady: firebaseReady,
+      onboardingCompleted: completed,
+    ),
     routes: [
       GoRoute(
         path: '/auth/login',
-        pageBuilder: (context, state) => const NoTransitionPage(child: LoginScreen()),
+        builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
         path: '/auth/register',
-        pageBuilder: (context, state) => const NoTransitionPage(child: RegisterScreen()),
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: '/onboarding',

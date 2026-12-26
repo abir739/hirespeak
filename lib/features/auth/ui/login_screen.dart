@@ -30,7 +30,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final firebaseReady = ref.watch(firebaseReadyProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => leaveAuthScreen(context)),
+        title: const Text('Sign in'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(
@@ -38,7 +41,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Text('Welcome back', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              'Sign in to sync your progress across devices.',
+              'An account is optional: it keeps your practice in sync between your devices. '
+              'What you practised on this device is kept and uploaded.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
@@ -82,7 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: 10),
             TextButton(
-              onPressed: () => context.go('/auth/register'),
+              onPressed: () => context.pushReplacement('/auth/register'),
               child: const Text('Create account'),
             ),
           ],
@@ -108,6 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         email: email,
         password: password,
       );
+      if (mounted) leaveAuthScreen(context);
     } on FirebaseAuthException catch (e) {
       setState(() => _error = e.message ?? 'Login failed.');
     } catch (_) {
@@ -118,3 +123,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
+/// Leaves a sign-in screen: back to where it was opened from.
+void leaveAuthScreen(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go('/home');
+  }
+}

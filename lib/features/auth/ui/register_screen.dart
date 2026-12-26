@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/firebase/auth_providers.dart';
+import 'login_screen.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -32,15 +33,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final firebaseReady = ref.watch(firebaseReadyProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => leaveAuthScreen(context)),
+        title: const Text('Create account'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            Text('Start your HireSpeak account', style: Theme.of(context).textTheme.headlineSmall),
+            Text('Sync across devices', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             Text(
-              'Create an account to keep your interview practice history.',
+              'An account keeps your practice in sync between your devices. '
+              'What you already practised on this device is uploaded after you sign up.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
@@ -93,7 +98,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: 10),
             TextButton(
-              onPressed: () => context.go('/auth/login'),
+              onPressed: () => context.pushReplacement('/auth/login'),
               child: const Text('Already have an account? Sign in'),
             ),
           ],
@@ -124,6 +129,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         email: email,
         password: password,
       );
+      if (mounted) leaveAuthScreen(context);
     } on FirebaseAuthException catch (e) {
       setState(() => _error = e.message ?? 'Registration failed.');
     } catch (_) {

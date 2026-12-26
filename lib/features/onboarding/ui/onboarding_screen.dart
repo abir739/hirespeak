@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/services/firebase/auth_providers.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../data/models/practice_language.dart';
 import '../../../data/data_providers.dart';
@@ -115,6 +116,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               icon: const Icon(Icons.check_circle_outline),
               label: const Text('Continue'),
             ),
+            if (ref.watch(firebaseReadyProvider)) ...[
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: () => context.push('/auth/login'),
+                child: const Text('Already use HireSpeak on another device? Sign in'),
+              ),
+            ],
             const SizedBox(height: 10),
             Text(
               'Tip: consistent practice beats cramming.',
