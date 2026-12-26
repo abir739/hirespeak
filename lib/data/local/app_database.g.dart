@@ -1553,6 +1553,324 @@ class RecordingsCompanion extends UpdateCompanion<RecordingRow> {
   }
 }
 
+class $CoachReviewsTable extends CoachReviews
+    with TableInfo<$CoachReviewsTable, CoachReviewRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CoachReviewsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sessionId, json, model, createdAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coach_reviews';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CoachReviewRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+        _modelMeta,
+        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modelMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId};
+  @override
+  CoachReviewRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CoachReviewRow(
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $CoachReviewsTable createAlias(String alias) {
+    return $CoachReviewsTable(attachedDatabase, alias);
+  }
+}
+
+class CoachReviewRow extends DataClass implements Insertable<CoachReviewRow> {
+  final String sessionId;
+  final String json;
+
+  /// The model that wrote the review.
+  final String model;
+  final int createdAtMs;
+  const CoachReviewRow({
+    required this.sessionId,
+    required this.json,
+    required this.model,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['json'] = Variable<String>(json);
+    map['model'] = Variable<String>(model);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  CoachReviewsCompanion toCompanion(bool nullToAbsent) {
+    return CoachReviewsCompanion(
+      sessionId: Value(sessionId),
+      json: Value(json),
+      model: Value(model),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory CoachReviewRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CoachReviewRow(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      json: serializer.fromJson<String>(json['json']),
+      model: serializer.fromJson<String>(json['model']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'json': serializer.toJson<String>(json),
+      'model': serializer.toJson<String>(model),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  CoachReviewRow copyWith({
+    String? sessionId,
+    String? json,
+    String? model,
+    int? createdAtMs,
+  }) => CoachReviewRow(
+    sessionId: sessionId ?? this.sessionId,
+    json: json ?? this.json,
+    model: model ?? this.model,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  CoachReviewRow copyWithCompanion(CoachReviewsCompanion data) {
+    return CoachReviewRow(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      json: data.json.present ? data.json.value : this.json,
+      model: data.model.present ? data.model.value : this.model,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoachReviewRow(')
+          ..write('sessionId: $sessionId, ')
+          ..write('json: $json, ')
+          ..write('model: $model, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sessionId, json, model, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CoachReviewRow &&
+          other.sessionId == this.sessionId &&
+          other.json == this.json &&
+          other.model == this.model &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class CoachReviewsCompanion extends UpdateCompanion<CoachReviewRow> {
+  final Value<String> sessionId;
+  final Value<String> json;
+  final Value<String> model;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const CoachReviewsCompanion({
+    this.sessionId = const Value.absent(),
+    this.json = const Value.absent(),
+    this.model = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CoachReviewsCompanion.insert({
+    required String sessionId,
+    required String json,
+    required String model,
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       json = Value(json),
+       model = Value(model),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<CoachReviewRow> custom({
+    Expression<String>? sessionId,
+    Expression<String>? json,
+    Expression<String>? model,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (json != null) 'json': json,
+      if (model != null) 'model': model,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CoachReviewsCompanion copyWith({
+    Value<String>? sessionId,
+    Value<String>? json,
+    Value<String>? model,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return CoachReviewsCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      json: json ?? this.json,
+      model: model ?? this.model,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoachReviewsCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('json: $json, ')
+          ..write('model: $model, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1560,6 +1878,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $KeyValuesTable keyValues = $KeyValuesTable(this);
   late final $UserQuestionsTable userQuestions = $UserQuestionsTable(this);
   late final $RecordingsTable recordings = $RecordingsTable(this);
+  late final $CoachReviewsTable coachReviews = $CoachReviewsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1569,6 +1888,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     keyValues,
     userQuestions,
     recordings,
+    coachReviews,
   ];
 }
 
@@ -2414,6 +2734,189 @@ typedef $$RecordingsTableProcessedTableManager =
       RecordingRow,
       PrefetchHooks Function()
     >;
+typedef $$CoachReviewsTableCreateCompanionBuilder =
+    CoachReviewsCompanion Function({
+      required String sessionId,
+      required String json,
+      required String model,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $$CoachReviewsTableUpdateCompanionBuilder =
+    CoachReviewsCompanion Function({
+      Value<String> sessionId,
+      Value<String> json,
+      Value<String> model,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $$CoachReviewsTableFilterComposer
+    extends Composer<_$AppDatabase, $CoachReviewsTable> {
+  $$CoachReviewsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CoachReviewsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CoachReviewsTable> {
+  $$CoachReviewsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CoachReviewsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CoachReviewsTable> {
+  $$CoachReviewsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$CoachReviewsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CoachReviewsTable,
+          CoachReviewRow,
+          $$CoachReviewsTableFilterComposer,
+          $$CoachReviewsTableOrderingComposer,
+          $$CoachReviewsTableAnnotationComposer,
+          $$CoachReviewsTableCreateCompanionBuilder,
+          $$CoachReviewsTableUpdateCompanionBuilder,
+          (
+            CoachReviewRow,
+            BaseReferences<_$AppDatabase, $CoachReviewsTable, CoachReviewRow>,
+          ),
+          CoachReviewRow,
+          PrefetchHooks Function()
+        > {
+  $$CoachReviewsTableTableManager(_$AppDatabase db, $CoachReviewsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CoachReviewsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CoachReviewsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CoachReviewsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<String> model = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoachReviewsCompanion(
+                sessionId: sessionId,
+                json: json,
+                model: model,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required String json,
+                required String model,
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => CoachReviewsCompanion.insert(
+                sessionId: sessionId,
+                json: json,
+                model: model,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CoachReviewsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CoachReviewsTable,
+      CoachReviewRow,
+      $$CoachReviewsTableFilterComposer,
+      $$CoachReviewsTableOrderingComposer,
+      $$CoachReviewsTableAnnotationComposer,
+      $$CoachReviewsTableCreateCompanionBuilder,
+      $$CoachReviewsTableUpdateCompanionBuilder,
+      (
+        CoachReviewRow,
+        BaseReferences<_$AppDatabase, $CoachReviewsTable, CoachReviewRow>,
+      ),
+      CoachReviewRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2426,4 +2929,6 @@ class $AppDatabaseManager {
       $$UserQuestionsTableTableManager(_db, _db.userQuestions);
   $$RecordingsTableTableManager get recordings =>
       $$RecordingsTableTableManager(_db, _db.recordings);
+  $$CoachReviewsTableTableManager get coachReviews =>
+      $$CoachReviewsTableTableManager(_db, _db.coachReviews);
 }

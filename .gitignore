@@ -48,3 +48,6 @@ app.*.map.json
 .firebase/
 firebase-debug.log
 firestore-debug.log
+
+# Local build settings with secrets (App Check debug token)
+*.local.json

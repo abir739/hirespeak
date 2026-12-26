@@ -6,7 +6,7 @@ HireSpeak is a personal Flutter app for rehearsing interview questions in a seco
 
 It is built for one person, runs on **Android and the web**, and uses **free services only**.
 
-> Status: early development. Milestones 1 (foundations) and 2 (practice) are done. See the [roadmap](docs/ROADMAP.md) for what comes next.
+> Status: early development. Milestones 1 (foundations) and 2 (practice) are done, and Milestone 3 (AI coach) has started. See the [roadmap](docs/ROADMAP.md) for what comes next.
 
 ---
 
@@ -29,7 +29,9 @@ It is built for one person, runs on **Android and the web**, and uses **free ser
 - **Local-first storage** (SQLite through Drift) on Android and in the browser, with **sync between devices** through Firestore when signed in.
 - **Email and password sign-in** (Firebase Auth). Required on Android; the web build currently runs without Firebase and keeps data in the browser.
 
-Not built yet (see the roadmap): AI feedback, pronunciation practice, voice mock interviews.
+- **AI coach** (Android, on demand): a summary, the STAR structure of behavioural answers, what worked and what to improve, language corrections with a short explanation, and a better version of your own answer at C1 level. Only the text of the answer is sent, after you accept it once on the device. The review is saved with the session.
+
+Not built yet (see the roadmap): questions from a job description, pronunciation practice, voice mock interviews.
 
 ---
 
@@ -57,12 +59,14 @@ assets/questions/   en.json, fr.json (the built-in bank)
 - **One speech interface, two engines.** Android records first and then transcribes with Whisper, because Android's own recognizer can't share the microphone with a recorder. The web uses the browser's live recognition. Conditional imports keep the native Whisper code out of the web build.
 - **Downloads are verified.** The speech model is checked against its size and SHA-256 before use, so an interrupted download never leaves a broken model.
 - **Audio stays local.** Sessions sync; recordings don't. Speaking metrics are small numbers that sync with the session.
+- **The AI only reviews; the app checks.** Gemini must answer with JSON that follows a schema, and the app validates every field again before showing it. A correction whose original words are not in your transcript is dropped, so the AI can't correct something you never said, and missing details in the better version are left as `[placeholders]` instead of invented.
+- **Free, and still useful when the quota runs out.** The coach tries `gemini-flash-lite-latest`, which has the largest free daily quota, then `gemini-flash-latest`. A model with no quota left or a temporary error is skipped; an answer that doesn't validate gets one more try. When everything is used up, the app says so, and the on-device feedback keeps working.
 - **Progress is calculated, never stored.** Streak and XP come from the session history, so two devices that share the same sessions always agree.
 - **Simple, safe sync.** Sessions are append-only and merged by id. Settings and personal questions use last-write-wins, and deletions sync as tombstones. Every step can be repeated safely, so an interrupted sync is finished by the next one.
 - **Personal data never ships in a build.** Assets end up in every APK and web build, so personal answers are imported at runtime and stored only in your database and your private Firestore documents.
 - **Content is tested like code.** Tests read the real question files and check, for example, that every keyword appears in its model answer.
 
-**Stack:** Flutter, Riverpod, go_router, Drift (SQLite / WebAssembly), Firebase Auth and Firestore (free Spark plan), record, just_audio, whisper.cpp (through whisper_ggml), the Web Speech API (through speech_to_text), GitHub Actions.
+**Stack:** Flutter, Riverpod, go_router, Drift (SQLite / WebAssembly), Firebase Auth, Firestore and Firebase AI Logic with the Gemini Developer API (free Spark plan), record, just_audio, whisper.cpp (through whisper_ggml), the Web Speech API (through speech_to_text), GitHub Actions.
 
 ---
 
@@ -94,6 +98,19 @@ firebase deploy --only firestore:rules
 Redeploy them whenever `firestore.rules` changes: for example, sessions with speaking metrics are rejected by older rules, and sync then shows an error until the new rules are live.
 
 To enable Firebase on the web build, run `flutterfire configure` for the web platform and initialize Firebase with the generated options.
+
+The AI coach needs **Firebase AI Logic** with the **Gemini Developer API** enabled in the Firebase console (AI Logic > Get started). It works on the Spark plan; don't link a billing account, or usage becomes paid. To use other models, build with `--dart-define=COACH_MODELS=model-a,model-b`.
+
+Firebase also requires **App Check** for every AI Logic call. Its Android production provider (Play Integrity) is set up through the Google Play Console, which has a fee, so HireSpeak uses the App Check debug provider as a list of allowed devices instead:
+
+1. Create `app_check.local.json` at the project root (git ignores it) with a random UUID:
+   ```json
+   { "APP_CHECK_DEBUG_TOKEN": "<a random UUID>" }
+   ```
+2. In the Firebase console, open App Check > Apps, then the Android app's menu > Manage debug tokens, and add the same value.
+3. Build or run with the file: `flutter run --dart-define-from-file=app_check.local.json`.
+
+A build made without the file works fully, except that the AI coach says it isn't available. Never publish an APK built with the file, since the token can be read from it; if a token leaks, delete it in the console and make a new one.
 
 ---
 

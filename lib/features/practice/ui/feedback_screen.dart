@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../data/data_providers.dart';
+import '../../coach/ui/coach_card.dart';
 import '../../practice/logic/question_bank_provider.dart';
 import '../logic/practice_run.dart';
 import '../logic/sessions_provider.dart';
@@ -147,6 +148,8 @@ class FeedbackScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                CoachCard(session: session, question: q),
                 const SizedBox(height: 16),
                 if (run != null && run.currentQuestionId == q.id)
                   _RunButtons(questionId: q.id, answered: run.answeredCount + 1)
